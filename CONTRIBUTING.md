@@ -5,7 +5,12 @@ large redesign; submit a focused pull request with the relevant tests and an
 explanation of visible behavior. Contributions are under this project's
 Apache-2.0 license. Keep existing copyright and license notices intact.
 
-Build and run focused host tests using the README. Full checks run in CI.
+Develop and submit keyboard changes here; private archived trees are not a
+parallel maintained fork. See the [release and promotion plan](release-promotion-plan.html)
+(download and open the HTML) for preview and outreach gates.
+
+Build and run focused host tests using the README. Full checks are intended for
+CI, but CI is not enabled and the full suite is not checked yet.
 Use synthetic text in examples and screenshots; never submit personal input
 logs, device backups, signing keys or credentials. Please be respectful and
 constructive; harassment, disclosure of personal data and pressure to type

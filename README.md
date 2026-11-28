@@ -9,6 +9,14 @@ Android 7.0 (API 24) or newer; build target API 35. Current source version is
 `6.7-2thumbs.43`. This is not a claim that a particular privately built APK
 matches this public snapshot.
 
+## Release and promotion
+
+See the [release and promotion plan](release-promotion-plan.html) (download and
+open the self-contained HTML). This public repository is the single active
+keyboard codebase; private archives are not a parallel maintained fork. There
+is no supported public APK to switch to yet. The plan covers version/update
+identity, validation, a small preview and staged outreach—not a launch promise.
+
 ## What it does
 
 - English Dvorak Split and Russian Split, with a central gap.
