@@ -70,8 +70,8 @@ class AndroidBuildTest(unittest.TestCase):
 
             java = root / 'LayoutTestActivity.java'
             text = java.read_text()
-            self.assertIn('unsaved typing test', text)
-            java.write_text(text.replace('unsaved typing test', 'cache verification'))
+            self.assertIn('synthetic text only', text)
+            java.write_text(text.replace('synthetic text only', 'cache verification'))
             log = compile('Java edit')
             self.assertIn('resources: cached', log)
             self.assertIn('link: cached', log)
