@@ -1,0 +1,24 @@
+2Thumbs Keyboard
+
+This fork is based on Simple Keyboard 6.7 by Raimondas Rimkus and contributors,
+at commit 0ecd841a258939bae28fe482c04f2c7de7c99bcd:
+https://github.com/rkkr/simple-keyboard
+
+Simple Keyboard is derived from Android Open Source Project LatinIME.
+The source retains the original copyright and license notices of those projects
+and other credited contributors. See individual source headers for ownership.
+The upstream README and LICENSE are retained in the generated build/source tree.
+The pinned upstream tree does not supply a NOTICE file; this is the fork's own
+attribution notice, not a representation that an upstream NOTICE was supplied.
+
+Changes in 2Thumbs include package identity/branding, split English Dvorak and
+Russian resources, thumb controls, symbol/navigation layers, pointer and shift
+policies, language selection, visual treatment, tests and a standalone build.
+Modified upstream Java/XML/Gradle files receive explicit change notices during
+preparation; original headers are retained. Local contributions are Apache-2.0.
+The full license is supplied in LICENSE and embedded with this notice in APKs.
+
+The archived BOO letter arrangement and saved BOO descriptor are not distributed
+in this source snapshot. Internal identifiers containing "boo" remain for code
+and resource compatibility; they are not a claim to the BOO creator's work or
+permission to redistribute that creator's code, artwork or documentation.
