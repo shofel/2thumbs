@@ -125,21 +125,78 @@ existing split Dvorak passed. The focused run passed 36 checks, including
 both compiled APK layout markers, generated arrangements/native extra targets
 and the language pickers. Two real-toolchain integration tests also passed:
 edit/clean equivalence, warm QWERTY–Dvorak switches and cleaning either choice
-without changing the other's cache or APK. Shell switches kept both APK hashes
+without changing the other's cache or APK payload. Shell switches kept both APK hashes
 unchanged. Independent source/document review completed; its integration-probe regression
 was corrected. Android/device behavior remains **not checked**. Automated CI is
 **not enabled** in this initial snapshot; the full suite is **not checked**. Some older host tests reference
 `test-support` fixtures absent from this snapshot; those tests cannot run until
 the fixtures are restored. No passing full-CI badge is claimed.
 
-`ci/check.sh` is the full validation entry point for a CI worker: clean builds of both English choices,
-all root-level Python tests, seven Java host suites and the opt-in Android
-cache/clean-equivalence test. `ci/github-actions.yml` is an **inactive template**;
+`ci/check.sh` is the full validation entry point for a CI worker: clean builds of both English choices
+in ordinary and Preview identities, all root-level Python tests, seven Java
+host suites and the opt-in Android cache/clean-equivalence tests. `ci/github-actions.yml` is an **inactive template**;
 a maintainer with workflow-install permission can copy it to
 `.github/workflows/ci.yml` to enable GitHub Actions. It has not been exercised
 end-to-end yet. The pipeline does not talk to a device, sign an APK or upload
 artifacts. The available host tests do not replace device usability,
 accessibility or security testing.
+
+## Separate Preview build
+
+To build a separate **2Thumbs Preview** app without replacing the ordinary
+package, append `--preview`:
+
+```sh
+nix-shell --run 'bash build.sh --clean --preview'                # QWERTY
+nix-shell --run 'bash build.sh --clean --preview --layout dvorak'
+```
+
+With the SDK/JDK already configured (the ordinary Linux route), use
+`bash build.sh --clean --preview` or
+`bash build.sh --clean --preview --layout dvorak` directly.
+
+Preview uses package `local.boo.keyboard.preview`, resource-backed app/IME/settings
+labels **2Thumbs Preview**, and version name `6.7-2thumbs.44.preview` (code 44).
+It freshly compiles matching Java and resource namespaces; it does not rename an
+already compiled APK. Its two choices have separate caches under
+`build/preview/qwerty` and `build/preview/dvorak`, and outputs
+`dist/2thumbs-preview-qwerty-unsigned.apk` and
+`dist/2thumbs-preview-dvorak-unsigned.apk`. The ordinary command, package and
+output filenames remain unchanged. Once signed consistently, Preview choices
+replace one another, not the ordinary app; they are not two simultaneously
+selectable English maps.
+No settings migration from the ordinary app is supplied.
+
+These APKs are still **unsigned**, not installable deliveries. This option
+never reads/creates signing keys, installs anything or changes phone settings.
+Use a unique privately held signer consistently for future Preview updates;
+no signer is supplied by this repository. Actual Android appearance, settings
+title/locale execution and side-by-side installation remain **not checked**.
+
+For focused Preview validation, build all four choices first, in the configured
+SDK/JDK shell (or inside `nix-shell`), then run:
+
+```sh
+bash build.sh --clean
+bash build.sh --clean --layout dvorak
+bash build.sh --clean --preview
+bash build.sh --clean --preview --layout dvorak
+python3 -B -m unittest -v test_preview
+RUN_ANDROID_BUILD_TESTS=1 python3 -B -m unittest -v test_preview.PreviewIsolationTest
+```
+
+The first test command skips the opt-in rebuilding test; the last runs it.
+It checks warm Preview switches and both selected-clean directions while
+hashing the untouched ordinary/other-Preview caches and APK files. Compiled
+metadata/DEX checks do not execute Android settings titles or locale lookups.
+
+**Preview verification (2026-12-03):** all four clean unsigned builds passed,
+then 41 focused checks and 3 real-toolchain integration tests passed. The latter
+include byte-for-byte ordinary/other-Preview cache and APK preservation across
+warm switches and cleaning either Preview choice. Independent source/document
+review found no remaining blocker; component-scoped resource-label, compiled
+settings-target and actual DEX namespace assertions cover the repaired failure
+boundaries. These are build/host checks, **not Android execution**.
 
 ## Signing, installation and updates
 
@@ -148,7 +205,8 @@ use, sign your own copy with Android's `apksigner` and keep that private key out
 of Git. This repository does not supply a production signer or supported update
 channel. Never use a shared/public development key for trusted distribution.
 
-The package ID remains `local.boo.keyboard`. A differently signed build cannot
+The ordinary package ID remains `local.boo.keyboard`; the optional Preview
+uses `local.boo.keyboard.preview`. A differently signed build cannot
 update an existing install of that package. Do not uninstall your only working
 keyboard to bypass this: keep another enabled input method and preserve any
 settings you need. There is no promised migration from previous private builds.

@@ -3,13 +3,15 @@
 # Builds an UNSIGNED developer artifact. Never reads or creates a signing key.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-usage() { echo 'Usage: build.sh [--clean] [--layout qwerty|dvorak] — unsigned only; no signing or installation.'; }
+usage() { echo 'Usage: build.sh [--clean] [--layout qwerty|dvorak] [--preview] — unsigned only; no signing or installation.'; }
 LAYOUT=qwerty
 LAYOUT_SET=false
 CLEAN=false
+PREVIEW=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --clean) [[ "$CLEAN" == false ]] || { usage >&2; exit 2; }; CLEAN=true; shift ;;
+    --preview) [[ "$PREVIEW" == false ]] || { usage >&2; exit 2; }; PREVIEW=true; shift ;;
     --layout)
       [[ $# -ge 2 && "$LAYOUT_SET" == false ]] || { usage >&2; exit 2; }
       case "$2" in qwerty|dvorak) LAYOUT="$2" ;; *) usage >&2; exit 2 ;; esac
@@ -25,6 +27,11 @@ VARIANT_BUILD="$ROOT/build"
 if [[ "$LAYOUT" == dvorak ]]; then
   ARTIFACT=2thumbs-dvorak-unsigned.apk
   VARIANT_BUILD="$ROOT/build/dvorak"
+fi
+if [[ "$PREVIEW" == true ]]; then
+  ARGS+=(--preview)
+  ARTIFACT="2thumbs-preview-$LAYOUT-unsigned.apk"
+  VARIANT_BUILD="$ROOT/build/preview/$LAYOUT"
 fi
 SDK="${ANDROID_SDK_ROOT:?Provide Android SDK platform 35 and build-tools 35.0.0}"
 BUILD="$ROOT/build"
