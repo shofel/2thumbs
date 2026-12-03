@@ -9,14 +9,37 @@ Develop and submit keyboard changes here; private archived trees are not a
 parallel maintained fork. See the [release and promotion plan](release-promotion-plan.html)
 (download and open the HTML) for preview and outreach gates.
 
-Build and run focused host tests using the README. Full checks are intended for
+Build and run focused host tests using [Development](DEVELOPMENT.md). Full checks are intended for
 CI, but CI is not enabled and the full suite is not checked yet.
 Use synthetic text in examples and screenshots; never submit personal input
 logs, device backups, signing keys or credentials. Please be respectful and
 constructive; harassment, disclosure of personal data and pressure to type
 through pain are not welcome.
 
-Good first contributions:
+## Keep the explanation with the change
+
+The README is the visual explainer, not a separately edited summary. The shared
+content is `docs/render_guide.py`; diagrams read the actual layout generators.
+`docs/readme.py` converts that same guide into GitHub Markdown and standalone
+SVGs. Build/security details live in [DEVELOPMENT.md](DEVELOPMENT.md).
+
+For every user-visible change, review the instructions against the new behavior
+and update the shared guide source and focused behavior tests in the same PR.
+Then run:
+
+```sh
+python3 -B docs/render_guide.py
+python3 -B docs/render_guide.py --check
+python3 -B -m unittest -v test_visual_guide test_documentation
+```
+
+Commit the source, README, offline HTML and generated SVGs together. Never hand-edit
+the generated outputs. `build.sh` refuses stale documentation before touching the
+SDK; the full CI entry point checks it too. The PR checklist covers semantic
+review: byte-for-byte generation checks cannot prove prose describes new behavior.
+GitHub Actions remains inactive; no remote required-status protection is claimed.
+
+## Good first contributions
 
 - Improve standalone build instructions for a tested Linux environment.
 - Add small synthetic regression cases for a symbol or language edge case.

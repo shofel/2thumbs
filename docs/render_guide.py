@@ -1,19 +1,37 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """Render the offline friend guide from the actual split-layout key positions."""
+import argparse
+from contextlib import contextmanager
 from html import escape
 from pathlib import Path
 import re
 import sys
+import tempfile
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from english_letters import QWERTY
-from russian_layout import RUSSIAN, MORE_KEYS as RUSSIAN_EXTRAS
-from semantic_symbols import LEFT, RIGHT
-from next_layout import nav_next_rows
-from d_layout import NS
-import xml.etree.ElementTree as ET
+
+
+@contextmanager
+def fresh_imports():
+    # -B prevents writes, not stale timestamp-pyc reads. Isolate transitive imports.
+    previous = sys.pycache_prefix
+    with tempfile.TemporaryDirectory(prefix='2thumbs-doc-cache-') as prefix:
+        sys.pycache_prefix = prefix
+        try:
+            yield
+        finally:
+            sys.pycache_prefix = previous
+
+
+with fresh_imports():
+    from english_letters import QWERTY
+    from russian_layout import RUSSIAN, MORE_KEYS as RUSSIAN_EXTRAS
+    from semantic_symbols import LEFT, RIGHT
+    from next_layout import nav_next_rows
+    from d_layout import NS
 
 LANGUAGE_CHOICES = ('EN', 'RU')
 
@@ -138,13 +156,13 @@ def render():
              '<header><p class="muted">2Thumbs · experimental Android keyboard · English QWERTY + Russian</p>',
              '<h1>Meet 2Thumbs. Start with the moves that make it different.</h1></header>',
              '<section class="card pass"><strong>I matched these diagrams to the layout source.</strong><p>Two split halves. Six thumb controls. Borrow a layer, type, let go.</p></section>',
-             '<section class="card pending"><strong>I have not verified this on your phone.</strong><p>Keep a familiar keyboard enabled. Try only harmless sample text; stop if typing hurts. Android 7.0 or newer.</p></section>',
+             '<section class="card pending"><strong>No supported signed APK is published yet; phone behavior is not checked.</strong><p>Keep a familiar keyboard enabled. Try only harmless sample text; stop if typing hurts. Android 7.0 or newer.</p></section>',
              '<section class="card info"><h2>Read the pictures</h2>',
              flow('Transparent thumb + LEFT / RIGHT = which hand', 'TAP ↓↑ = touch then lift', 'HOLD ↓ = keep down'),
-             flow('Solid ring + underline = held key', 'Dimmed half = no new touch there', 'Arrow = same-thumb swipe', 'Bottom line = result'),
+             flow('Solid ring + underline = held key', 'Dimmed half = occupied by the held thumb', 'Arrow = same-thumb swipe', 'Bottom line = result'),
              '<p class="muted">Illustrations, not screenshots. Key positions match the split layouts; letter case and the Enter action can vary with the app.</p></section>',
              '<details><summary>Before starting: install → enable → select</summary>',
-             '<p>These features require an installable signed build, already installed, enabled and selected. An unsigned developer APK cannot be installed.</p>',
+             '<p>No official APK download is available. These instructions are for someone who already received a signed build from a maintainer they trust. Ask that maintainer for the signing-certificate fingerprint and matching source. See the <a href="https://github.com/shofel/2thumbs/blob/main/DEVELOPMENT.md#signing-installation-and-updates">signing and update notes</a>. An unsigned developer APK cannot be installed.</p>',
              flow('Ask the sender for a trusted signed APK', 'Install only if you choose', 'Android Settings: search “On-screen keyboard”'),
              flow('Enable 2Thumbs', 'Keep familiar keyboard enabled', 'Tap a text field'),
              flow('System keyboard-picker icon or switch-keyboard notification', 'Select 2Thumbs'),
@@ -227,5 +245,28 @@ def render():
     return '\n'.join(parts)
 
 
+def main(argv=None):
+    with fresh_imports():
+        from docs.readme import outputs, stale_files
+    parser = argparse.ArgumentParser(description='Generate README, offline guide and README SVGs together.')
+    parser.add_argument('--check', action='store_true', help='Fail on stale/missing files without writing.')
+    args = parser.parse_args(argv)
+    expected = outputs(render())
+    if args.check:
+        stale = stale_files(ROOT, expected)
+        if stale:
+            print('Stale documentation: ' + ', '.join(stale), file=sys.stderr)
+            print('Run python3 -B docs/render_guide.py; remove any obsolete guide-*.svg assets.', file=sys.stderr)
+            return 1
+        print(f'Documentation in sync: README, offline HTML and {len(expected)-2} SVG diagrams.')
+        return 0
+    for name, text in expected.items():
+        path = ROOT/name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    print(f'Generated {len(expected)} documentation files. Run with --check to verify.')
+    return 0
+
+
 if __name__ == '__main__':
-    (ROOT/'docs/visual-guide.html').write_text(render())
+    raise SystemExit(main())
