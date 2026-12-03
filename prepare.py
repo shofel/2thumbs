@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Apply the 2Thumbs split-QWERTY/Russian overlay to Simple Keyboard 6.7."""
+"""Apply the selected 2Thumbs English/Russian overlay to Simple Keyboard 6.7."""
+import argparse
 from pathlib import Path
 import re
-import sys
 from d_layout import apply_d, NS
 from next_layout import apply_next
-from english_letters import alphabet_rows
+from english_letters import alphabet_rows, LAYOUTS, LAYOUT_NAMES, validate_layout
 from license_notices import snapshot, annotate_changes
 
 
-def prepare(root):
+def prepare(root, layout='qwerty'):
+    validate_layout(layout)  # Reject bad options before touching the extracted source.
     original = snapshot(root)
     main = root / 'app/src/main'
     assert 'versionName "6.7"' in (root / 'app/build.gradle').read_text()
@@ -24,17 +25,19 @@ def prepare(root):
             text = re.sub(r'(<string name="english_ime_name"[^>]*>).*?(</string>)', r'\g<1>2Thumbs Keyboard\g<2>', text)
             path.write_text(text)
     res = main / 'res'
-    # The old resource IDs remain internal; templates now contain standard QWERTY,
+    # Old resource IDs stay internal; templates use the selected English layout,
     # never the archived BOO arrangement. Upstream Colemak supplies only the
     # Apache-licensed keyboard wrapper/registry structure, with headers retained.
     for name in ('kbd', 'keyboard_layout_set'):
         (res / f'xml/{name}_boo.xml').write_text((res / f'xml/{name}_colemak.xml').read_text().replace('colemak', 'boo'))
     (res / 'xml/rows_boo.xml').write_text(
-        f'<merge xmlns:latin="{NS}">\n' + alphabet_rows() +
+        f'<merge xmlns:latin="{NS}">\n' + alphabet_rows(layout) +
         '\n<include latin:keyboardLayout="@xml/row_boo4" />\n</merge>\n')
     apply_d(main)
-    apply_next(main)
-    # Fresh installs start in QWERTY Split; stock resources remain unchanged.
+    apply_next(main, layout)
+    (res / 'values/2thumbs_build.xml').write_text(
+        f'<resources><string name="two_thumbs_english_layout" translatable="false">{layout}</string></resources>\n')
+    # Fresh installs start in the selected English Split; stock resources stay unchanged.
     settings = main / 'java/rkr/simplekeyboard/inputmethod/latin/settings/Settings.java'
     text = settings.read_text()
     old = 'prefs.getString(PREF_ENABLED_SUBTYPES, "")'
@@ -47,7 +50,10 @@ def prepare(root):
     test = main / 'java/local/boo/keyboard/LayoutTestActivity.java'
     test.parent.mkdir(parents=True, exist_ok=True)
     test.write_text(Path(__file__).with_name('LayoutTestActivity.java').read_text())
-    test.with_name('BooLayouts.java').write_text(Path(__file__).with_name('BooLayouts.java').read_text())
+    picker = Path(__file__).with_name('BooLayouts.java').read_text()
+    assert picker.count('"QWERTY Split"') == 1
+    test.with_name('BooLayouts.java').write_text(
+        picker.replace('"QWERTY Split"', f'"{LAYOUT_NAMES[layout]}"'))
     test.with_name('BooBootLanguage.java').write_text(Path(__file__).with_name('BooBootLanguage.java').read_text())
     manager = main / 'java/rkr/simplekeyboard/inputmethod/latin/RichInputMethodManager.java'
     text = manager.read_text()
@@ -75,9 +81,13 @@ def prepare(root):
             local.boo.keyboard.BooLayouts.showPicker(getActivity());
             return true;
         });
-        preferenceScreen.addPreference(booLayouts);''')
+        preferenceScreen.addPreference(booLayouts);'''.replace('QWERTY Split', LAYOUT_NAMES[layout]))
     fragment.write_text(text)
     annotate_changes(root, original)
 
 if __name__ == '__main__':
-    prepare(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source', type=Path)
+    parser.add_argument('--layout', choices=LAYOUTS, default='qwerty')
+    args = parser.parse_args()
+    prepare(args.source, args.layout)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """Content-addressed build stages. build.sh owns locking, download and signing."""
+import argparse
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ import sys
 import tempfile
 import time
 import zipfile
+from english_letters import LAYOUTS, validate_layout
 
 
 def fingerprint(paths):
@@ -67,8 +69,11 @@ def run(*args):
     subprocess.run([str(arg) for arg in args], check=True)
 
 
-def build(root, sdk, clean=False):
-    b = root / 'build'
+def build(root, sdk, clean=False, layout='qwerty'):
+    validate_layout(layout)
+    upstream = root / 'build/upstream.tar.gz'
+    b = root / 'build' if layout == 'qwerty' else root / 'build/dvorak'
+    b.mkdir(parents=True, exist_ok=True)
     cache_dir = b / 'stage-cache'
     if clean and cache_dir.exists():
         shutil.rmtree(cache_dir)
@@ -84,14 +89,14 @@ def build(root, sdk, clean=False):
 
     def prepare():
         reset(source)
-        run('tar', '-xzf', b / 'upstream.tar.gz', '--strip-components=1', '-C', source)
+        run('tar', '-xzf', upstream, '--strip-components=1', '-C', source)
         # -B alone still READS timestamp-based .pyc files. A fresh prefix forces
         # source imports even for same-size edits with preserved timestamps.
         with tempfile.TemporaryDirectory(prefix='python-cache-', dir=b) as prefix:
             run(sys.executable, '-B', '-X', 'pycache_prefix=' + prefix,
-                root / 'prepare.py', source)
+                root / 'prepare.py', source, '--layout', layout)
 
-    cache.run('prepare', driver + overlays + [b / 'upstream.tar.gz', root / 'LICENSE', root / 'NOTICE',
+    cache.run('prepare', driver + overlays + [upstream, root / 'LICENSE', root / 'NOTICE',
               Path(sys.executable).resolve()], [source], prepare)
     resources = b / 'resources.zip'
 
@@ -151,5 +156,9 @@ def build(root, sdk, clean=False):
 
 if __name__ == '__main__':
     started = time.monotonic()
-    build(Path(__file__).resolve().parent, Path(os.environ['ANDROID_SDK_ROOT']), '--clean' in sys.argv)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--clean', action='store_true')
+    parser.add_argument('--layout', choices=LAYOUTS, default='qwerty')
+    args = parser.parse_args()
+    build(Path(__file__).resolve().parent, Path(os.environ['ANDROID_SDK_ROOT']), args.clean, args.layout)
     print(f'  pipeline total: {time.monotonic() - started:.2f}s', flush=True)

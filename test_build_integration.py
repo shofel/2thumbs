@@ -18,6 +18,63 @@ from build_pipeline import build
 @unittest.skipUnless(os.environ.get('RUN_ANDROID_BUILD_TESTS') == '1',
                      'set RUN_ANDROID_BUILD_TESTS=1 for real SDK build checks')
 class AndroidBuildTest(unittest.TestCase):
+    def test_layout_switches_and_selected_clean_are_isolated(self):
+        import subprocess
+        original = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory(prefix='layout-cache-test-', dir=original/'build') as directory:
+            root = Path(directory)
+            for path in original.iterdir():
+                if path.suffix in ('.py', '.java', '.sh'):
+                    shutil.copyfile(path, root/path.name)
+            for name in ('LICENSE', 'NOTICE'):
+                shutil.copyfile(original/name, root/name)
+            (root/'build').mkdir()
+            shutil.copyfile(original/'build/upstream.tar.gz', root/'build/upstream.tar.gz')
+            sdk = Path(os.environ['ANDROID_SDK_ROOT'])
+            outputs = {'qwerty': root/'build', 'dvorak': root/'build/dvorak'}
+
+            def compile(layout, clean=False):
+                for name in ('stage-cache', 'source', 'gen', 'classes', 'dex'):
+                    target = outputs[layout]/name
+                    self.assertEqual(target.resolve(), target.absolute())
+                log = io.StringIO()
+                with contextlib.redirect_stdout(log):
+                    build(root, sdk, clean=clean, layout=layout)
+                print(f'{layout}, clean={clean}:\n{log.getvalue()}', flush=True)
+                return log.getvalue()
+
+            def payload(layout):
+                with zipfile.ZipFile(outputs[layout]/'aligned.apk') as apk:
+                    return {name: apk.read(name) for name in apk.namelist()}
+
+            def stamps(layout):
+                return {p.name: p.read_bytes() for p in (outputs[layout]/'stage-cache').glob('*.json')}
+
+            baseline = {}
+            for layout in outputs:
+                compile(layout)
+                baseline[layout] = payload(layout)
+                result = subprocess.run([str(sdk/'build-tools/35.0.0/aapt2'), 'dump', 'resources',
+                                         str(outputs[layout]/'aligned.apk')],
+                                        capture_output=True, text=True, check=True)
+                block = next(b for b in result.stdout.split('resource ')
+                             if 'string/two_thumbs_english_layout' in b)
+                self.assertIn('"'+layout+'"', block)
+            self.assertNotEqual(baseline['qwerty'], baseline['dvorak'])
+            # Both warm switches, not merely two trees that happen to exist.
+            for layout in ('qwerty', 'dvorak', 'qwerty'):
+                self.assertEqual(compile(layout).count(': cached'), 6)
+                self.assertEqual(payload(layout), baseline[layout])
+            # Cleaning either choice must leave the other's stamps and APK intact.
+            for selected, other in (('dvorak', 'qwerty'), ('qwerty', 'dvorak')):
+                other_stamps = stamps(other)
+                self.assertEqual(len(other_stamps), 6)
+                self.assertNotIn(': cached', compile(selected, clean=True))
+                self.assertEqual(payload(selected), baseline[selected])
+                self.assertEqual(stamps(other), other_stamps)
+                self.assertEqual(payload(other), baseline[other])
+                self.assertEqual(compile(other).count(': cached'), 6)
+
     def test_edits_and_clean_equivalence(self):
         original = Path(__file__).resolve().parent
         with tempfile.TemporaryDirectory(prefix='cache-test-', dir=original / 'build') as directory:
@@ -81,7 +138,7 @@ class AndroidBuildTest(unittest.TestCase):
 
             prepare = root / 'prepare.py'
             text = prepare.read_text()
-            prepare.write_text(text + '\n    (Path(sys.argv[1]) / "app/src/main/res/values/cache_probe.xml").write_text(\'<resources><string name="cache_probe">probe</string></resources>\')\n')
+            prepare.write_text(text + '\n    (args.source / "app/src/main/res/values/cache_probe.xml").write_text(\'<resources><string name="cache_probe">probe</string></resources>\')\n')
             log = compile('resource ID addition')
             self.assertIn('java: built', log)
             self.assertIn('dex: built', log)

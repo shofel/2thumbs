@@ -1,6 +1,6 @@
 # 2Thumbs Keyboard
 
-An experimental Android keyboard with English QWERTY and Russian split layouts,
+An experimental Android keyboard with selectable English QWERTY or Dvorak and Russian split layouts,
 a two-thumb footer, direct symbols and a number panel.
 Based on [Simple Keyboard](https://github.com/rkkr/simple-keyboard).
 
@@ -19,7 +19,7 @@ identity, validation, a small preview and staged outreach—not a launch promise
 
 ## What it does
 
-- English QWERTY Split and Russian Split, with a central gap.
+- English QWERTY Split (default build) or existing Dvorak Split (`--layout dvorak`), plus Russian Split, with a central gap.
 - Shift, numbers, symbols, Enter, Space and Backspace thumb controls.
 - Momentary layers, language selection and sliding extra-character choices.
 - Held controls dim the half where the thumb first touched, while the held control
@@ -34,8 +34,8 @@ borrowed layers, mirrored holds, tap-to-stay panels, basics and extra characters
 Regenerate it with `python3 -B docs/render_guide.py`; check it with
 `python3 -B -m unittest -v test_visual_guide`.
 
-This is a work in progress, not a medical device. QWERTY on a phone is **not
-proven safer, faster, or an RSI treatment**. Reach, grip, thumb workload and
+This is a work in progress, not a medical device. Neither QWERTY nor Dvorak on a
+phone is **proven safer, faster, or an RSI treatment**. Reach, grip, thumb workload and
 learning/correction effort can make a layout uncomfortable. Try short,
 low-stakes sessions, keep a familiar input method available, adjust geometry
 where supported and stop a provoking trial if symptoms appear or increase.
@@ -72,6 +72,35 @@ It neither reads nor creates signing keys and never installs anything.
 content hashes; `--clean` invalidates stage caches. Byte-for-byte reproducibility
 across different toolchains/hosts has not been established.
 
+### Choose the English arrangement at build time
+
+Use the same branch and build command with one option:
+
+```sh
+bash build.sh --clean --layout qwerty  # default; dist/2thumbs-unsigned.apk
+bash build.sh --clean --layout dvorak  # dist/2thumbs-dvorak-unsigned.apk
+# With Nix: nix-shell --run 'bash build.sh --clean --layout dvorak'
+```
+
+This selects one English arrangement, not a third in-app language. Both builds
+keep Russian, the six thumb controls, symbols, numbers and extra-character
+behavior. The in-app picker and Settings label name the selected arrangement.
+The Dvorak rows are the existing public layout from
+[before the QWERTY change](https://github.com/shofel/2thumbs/blob/33c4f2ebc0c5fb7fdece4aa1cd69c4faac183009/dvorak_letters.py#L5),
+not the excluded BOO mapping. The offline guide currently illustrates QWERTY;
+controls/gestures are shared, but Dvorak letter positions and swipe targets differ.
+
+Each choice has separate stage outputs/caches: QWERTY in `build/`, Dvorak in
+`build/dvorak/`. Only the pinned upstream download and a common build lock are
+shared. `--clean` invalidates the selected choice's stage cache, not the other
+choice. Distinct APK filenames prevent one choice overwriting the other.
+A generated `two_thumbs_english_layout` string resource records the choice.
+Both still use package `local.boo.keyboard` and version `6.7-2thumbs.44`: they are
+alternatives, not side-by-side apps. Replacing a build changes the English
+`boo_next` layout even for existing preferences; it does not migrate or reset
+preferences. Side-by-side Preview packaging and a signed APK are not delivered
+by this build option.
+
 ## Test
 
 Build first: resource and Java integration checks need `build/source` and
@@ -81,13 +110,29 @@ Build first: resource and Java integration checks need `build/source` and
 python3 -B -m unittest test_public_export test_english_layout test_branding
 ```
 
-**Validation status:** a clean unsigned build, focused checks and independent
-source/export review passed. Automated CI is **not enabled** in this initial
-snapshot; the full suite is **not checked**. Some older host tests reference
+For both build choices, build each once as above, then run:
+
+```sh
+python3 -B -m unittest -v test_layout_build test_english_layout test_layout_options test_build_pipeline
+```
+
+These host checks include both generated layouts, all shifted branches, native
+extra-character targets and the language pickers. They do not check Android
+pixels, full touch-event sequences or device usability.
+
+**Validation status (2026-12-03):** clean unsigned builds of both QWERTY and
+existing split Dvorak passed. The focused run passed 36 checks, including
+both compiled APK layout markers, generated arrangements/native extra targets
+and the language pickers. Two real-toolchain integration tests also passed:
+edit/clean equivalence, warm QWERTY–Dvorak switches and cleaning either choice
+without changing the other's cache or APK. Shell switches kept both APK hashes
+unchanged. Independent source/document review completed; its integration-probe regression
+was corrected. Android/device behavior remains **not checked**. Automated CI is
+**not enabled** in this initial snapshot; the full suite is **not checked**. Some older host tests reference
 `test-support` fixtures absent from this snapshot; those tests cannot run until
 the fixtures are restored. No passing full-CI badge is claimed.
 
-`ci/check.sh` is the full validation entry point for a CI worker: clean build,
+`ci/check.sh` is the full validation entry point for a CI worker: clean builds of both English choices,
 all root-level Python tests, seven Java host suites and the opt-in Android
 cache/clean-equivalence test. `ci/github-actions.yml` is an **inactive template**;
 a maintainer with workflow-install permission can copy it to
@@ -144,4 +189,4 @@ See [PROVENANCE.md](PROVENANCE.md) for component and asset scope.
 
 Archived BOO layout data, creator code/artwork/docs and private development
 records are not part of this snapshot. Some internal class/resource IDs still
-contain `Boo`/`boo` for compatibility; the active English layout is QWERTY.
+contain `Boo`/`boo` for compatibility; the active English layout is the build's selected QWERTY or Dvorak.
