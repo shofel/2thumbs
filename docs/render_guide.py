@@ -76,7 +76,7 @@ def keyboard(mode='en', *, active=(), held=(), fingers=(), output='', overlays=N
         x, y = point(start[1], start[0]); xx, yy = point(end[1], end[0])
         dx = 1 if xx > x else -1
         parts.append(f'<g class="see" fill="none" stroke="currentColor" stroke-width="4"><path d="M{x},{y-34} L{xx},{yy-34}"/>'
-                     f'<path d="M{xx-dx*10},{yy-43} L{xx},{yy-34} L{xx-dx*10},{yy-25}"/></g>')
+                     f'<path d="M{xx-dx*10},{yy-38} L{xx},{yy-34} L{xx-dx*10},{yy-25}"/></g>')
     for r, c in fingers:
         x, y = point(c, r)
         parts.append(f'<g class="see" fill="none" stroke="currentColor" stroke-width="3"><circle cx="{x}" cy="{y}" r="24" stroke-dasharray="5 3"/>'
@@ -121,7 +121,7 @@ def render():
              '<p class="muted">Illustrations, not screenshots. Key positions match the split layouts; letter case and the Enter action can vary with the app.</p></section>',
              '<details><summary>Before starting: install → enable → select</summary>',
              '<p>These features require an installable signed build, already installed, enabled and selected. An unsigned developer APK cannot be installed.</p>',
-             flow('Signed APK from a trusted source', 'Install only if you choose', 'Android Settings: search “On-screen keyboard”'),
+             flow('Ask the sender for a trusted signed APK', 'Install only if you choose', 'Android Settings: search “On-screen keyboard”'),
              flow('Enable 2Thumbs', 'Keep familiar keyboard enabled', 'Tap a text field'),
              flow('System keyboard-picker icon or switch-keyboard notification', 'Select 2Thumbs'),
              flow('For this keyboard’s settings', 'Open the 2Thumbs app', 'Preferences'),
@@ -172,12 +172,12 @@ def render():
                frame('③ Release on ё', 'ru', language='ru', output='ё'))
         + flow('е → ё', 'ь → ъ', 'ж → э', 'Shift first → Ё / Ъ / Э')
         + flow('Same finger: hold → slide → release', 'Hold in place + release → е', 'Lift outside keyboard → cancel')
-        + flow('SYM: − → — / _'),
+        + flow('SYM: - → — / _'),
         'ё inserted, then the ordinary Russian layout restored.'))
     parts.append('</ol><details><summary>Optional: move the cursor with a Space swipe</summary>'
                  + flow('Open 2Thumbs app → Preferences', 'Space swipe cursor move → ON', 'Default: OFF')
-                 + flow('Start horizontal slide promptly', 'Before the Space hold activates'))
-    parts.append(frames(frame('Keep a finger on Space', 'en', fingers=((3, 6),), output='Do not pause into a hold'),
+                 + flow('One simple way', 'Touch Space and slide promptly'))
+    parts.append(frames(frame('Touch Space; start moving promptly', 'en', fingers=((3, 6),), output='Try a short horizontal slide'),
                         frame('Slide left or right, then lift', 'en', fingers=((3, 5),), slide=((3, 6), (3, 5)), output='ab|cd → a|bcd')))
     parts.append(flow('Gesture enabled + early horizontal slide', 'Cursor moves; no space is typed')
                  + '<p class="muted">The active layouts do not contain arrow keys, Home/End, clipboard tools or a touchpad. Swipe behavior depends on settings and the destination app.</p></details>')
