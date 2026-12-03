@@ -33,6 +33,8 @@ if [[ "$PREVIEW" == true ]]; then
   ARTIFACT="2thumbs-preview-$LAYOUT-unsigned.apk"
   VARIANT_BUILD="$ROOT/build/preview/$LAYOUT"
 fi
+# Fail before SDK access/downloads if the user-facing explanation is stale.
+python3 -B "$ROOT/docs/render_guide.py" --check
 SDK="${ANDROID_SDK_ROOT:?Provide Android SDK platform 35 and build-tools 35.0.0}"
 BUILD="$ROOT/build"
 REV=0ecd841a258939bae28fe482c04f2c7de7c99bcd

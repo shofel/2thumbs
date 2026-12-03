@@ -4,6 +4,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+python3 -B docs/render_guide.py --check
+python3 -B -m unittest -v test_visual_guide test_documentation
 : "${ANDROID_SDK_ROOT:?Provide Android platform 35 and build-tools 35.0.0}"
 bash build.sh --clean
 bash build.sh --clean --layout dvorak
