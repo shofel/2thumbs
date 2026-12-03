@@ -7,6 +7,8 @@ cd "$ROOT"
 : "${ANDROID_SDK_ROOT:?Provide Android platform 35 and build-tools 35.0.0}"
 bash build.sh --clean
 bash build.sh --clean --layout dvorak
+bash build.sh --clean --preview
+bash build.sh --clean --preview --layout dvorak
 python3 -B -m unittest -v test_*.py
 mkdir -p build/host-tests
 cp="build/classes:$ANDROID_SDK_ROOT/platforms/android-35/android.jar"
@@ -15,4 +17,4 @@ sources=''
 for suite in $suites; do sources="$sources $suite.java"; done
 javac --release 11 -cp "$cp" -d build/host-tests test-support/android/text/TextUtils.java $sources
 for suite in $suites; do java -cp "build/host-tests:$cp" "$suite"; done
-RUN_ANDROID_BUILD_TESTS=1 python3 -B -m unittest -v test_build_integration
+RUN_ANDROID_BUILD_TESTS=1 python3 -B -m unittest -v test_build_integration test_preview.PreviewIsolationTest

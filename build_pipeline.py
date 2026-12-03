@@ -69,10 +69,11 @@ def run(*args):
     subprocess.run([str(arg) for arg in args], check=True)
 
 
-def build(root, sdk, clean=False, layout='qwerty'):
+def build(root, sdk, clean=False, layout='qwerty', preview=False):
     validate_layout(layout)
     upstream = root / 'build/upstream.tar.gz'
-    b = root / 'build' if layout == 'qwerty' else root / 'build/dvorak'
+    b = ((root / 'build/preview' / layout) if preview else
+         (root / 'build' if layout == 'qwerty' else root / 'build/dvorak'))
     b.mkdir(parents=True, exist_ok=True)
     cache_dir = b / 'stage-cache'
     if clean and cache_dir.exists():
@@ -94,7 +95,8 @@ def build(root, sdk, clean=False, layout='qwerty'):
         # source imports even for same-size edits with preserved timestamps.
         with tempfile.TemporaryDirectory(prefix='python-cache-', dir=b) as prefix:
             run(sys.executable, '-B', '-X', 'pycache_prefix=' + prefix,
-                root / 'prepare.py', source, '--layout', layout)
+                root / 'prepare.py', source, '--layout', layout,
+                *(['--preview'] if preview else []))
 
     cache.run('prepare', driver + overlays + [upstream, root / 'LICENSE', root / 'NOTICE',
               Path(sys.executable).resolve()], [source], prepare)
@@ -159,6 +161,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--clean', action='store_true')
     parser.add_argument('--layout', choices=LAYOUTS, default='qwerty')
+    parser.add_argument('--preview', action='store_true')
     args = parser.parse_args()
-    build(Path(__file__).resolve().parent, Path(os.environ['ANDROID_SDK_ROOT']), args.clean, args.layout)
+    build(Path(__file__).resolve().parent, Path(os.environ['ANDROID_SDK_ROOT']),
+          args.clean, args.layout, args.preview)
     print(f'  pipeline total: {time.monotonic() - started:.2f}s', flush=True)

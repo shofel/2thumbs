@@ -10,7 +10,7 @@ from english_letters import alphabet_rows, LAYOUTS, LAYOUT_NAMES, validate_layou
 from license_notices import snapshot, annotate_changes
 
 
-def prepare(root, layout='qwerty'):
+def prepare(root, layout='qwerty', preview=False):
     validate_layout(layout)  # Reject bad options before touching the extracted source.
     original = snapshot(root)
     main = root / 'app/src/main'
@@ -83,11 +83,15 @@ def prepare(root, layout='qwerty'):
         });
         preferenceScreen.addPreference(booLayouts);'''.replace('QWERTY Split', LAYOUT_NAMES[layout]))
     fragment.write_text(text)
+    if preview:
+        from preview_identity import apply_preview_identity
+        apply_preview_identity(root)
     annotate_changes(root, original)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('--layout', choices=LAYOUTS, default='qwerty')
+    parser.add_argument('--preview', action='store_true')
     args = parser.parse_args()
-    prepare(args.source, args.layout)
+    prepare(args.source, args.layout, args.preview)
