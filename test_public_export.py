@@ -55,7 +55,7 @@ class LicenseNoticeTest(unittest.TestCase):
         prepare = (ROOT/'prepare.py').read_text()
         self.assertNotIn(',.ucvqfdly', prepare)
         self.assertNotIn('rowkeys_boo', prepare)
-        self.assertIn('alphabet_rows()', prepare)
+        self.assertIn('alphabet_rows(layout)', prepare)
         script = (ROOT/'build.sh').read_text()
         for forbidden in ('keytool', 'apksigner', '--ks-pass', 'adb '):
             self.assertNotIn(forbidden, script)

@@ -4,7 +4,7 @@ import re
 from d_layout import NS, UNIT, action, char_key, element, style, row, patch
 from semantic_symbols import symbols_semantic_rows
 from nav_gesture import apply_touchpad
-from english_letters import apply_english
+from english_letters import apply_english, LAYOUT_NAMES, validate_layout
 from thumb_visuals import apply_thumb_visuals
 
 
@@ -68,26 +68,27 @@ def apply_split_outer_margins(res):
         path.write_text(text)
 
 
-def apply_next(main):
+def apply_next(main, layout='qwerty'):
+    validate_layout(layout)
     res = main/'res/xml'
     arrays = main/'res/values/donottranslate.xml'
     patch(arrays, '<item>colemak</item>', '<item>colemak</item>\n        <item>boo_next</item>')
-    patch(arrays, '<item>Colemak</item>', '<item>Colemak</item>\n        <item>QWERTY Split</item>')
+    patch(arrays, '<item>Colemak</item>', '<item>Colemak</item>\n        <item>'+LAYOUT_NAMES[layout]+'</item>')
     (res/'row_boo_next4.xml').write_text(f'<merge xmlns:latin="{NS}">\n{footer_next()}\n</merge>')
     (res/'rows_boo_next.xml').write_text((res/'rows_boo.xml').read_text().replace(
         '@xml/row_boo4', '@xml/row_boo_next4'))
     (res/'kbd_boo_next.xml').write_text((res/'kbd_boo.xml').read_text().replace(
         '@xml/rows_boo', '@xml/rows_boo_next'))
-    layout = (res/'keyboard_layout_set_boo.xml').read_text()
+    layout_xml = (res/'keyboard_layout_set_boo.xml').read_text()
     for suffix in ('', '_symbols', '_nav'):
-        layout = layout.replace(f'@xml/kbd_boo{suffix}"', f'@xml/kbd_boo_next{suffix}"')
-    (res/'keyboard_layout_set_boo_next.xml').write_text(layout)
+        layout_xml = layout_xml.replace(f'@xml/kbd_boo{suffix}"', f'@xml/kbd_boo_next{suffix}"')
+    (res/'keyboard_layout_set_boo_next.xml').write_text(layout_xml)
     for name, mode, rows in [('symbols','symbols',symbols_semantic_rows()),('nav','nav',nav_next_rows())]:
         body = '\n'.join(row(r) for r in rows)+'\n'+footer_next(mode)
         (res/f'rows_boo_next_{name}.xml').write_text(f'<merge xmlns:latin="{NS}">\n{body}\n</merge>')
         (res/f'kbd_boo_next_{name}.xml').write_text((res/f'kbd_boo_{name}.xml').read_text().replace(
             f'@xml/rows_boo_{name}', f'@xml/rows_boo_next_{name}'))
-    apply_english(res)
+    apply_english(res, layout)
     apply_touchpad(main)
     apply_thumb_visuals(main)
     from russian_layout import apply_russian

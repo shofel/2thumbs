@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 : "${ANDROID_SDK_ROOT:?Provide Android platform 35 and build-tools 35.0.0}"
 bash build.sh --clean
+bash build.sh --clean --layout dvorak
 python3 -B -m unittest -v test_*.py
 mkdir -p build/host-tests
 cp="build/classes:$ANDROID_SDK_ROOT/platforms/android-35/android.jar"
