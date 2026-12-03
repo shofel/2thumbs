@@ -5,7 +5,7 @@ import os
 import subprocess
 import tempfile
 import unittest
-from test_held_space import method
+from test_held_space import input_methods, method
 
 ROOT = Path(__file__).parent
 JAVA = ROOT/'build/source/app/src/main/java/rkr/simplekeyboard/inputmethod/keyboard'
@@ -52,7 +52,7 @@ class ExtraChoicesTest(unittest.TestCase):
             'public void onPhantomUpEvent(', 'private void onUpEventInternal(',
             'public void cancelTrackingForAction()', 'private void cancelBooHold(',
             'private boolean isMajorEnoughMoveToBeOnNewKey(', 'private void detectAndSendKey(')
-        native = '\n'.join(method(source, signature) for signature in signatures)
+        native = input_methods(source, signatures)
         start = source.index('    private local.boo.keyboard.keyboard.internal.BooExtraChoices mBooExtras;')
         end = source.index('    private PointerTracker(final int id)', start)
         native += '\n' + source[start:end]

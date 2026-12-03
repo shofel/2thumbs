@@ -22,6 +22,8 @@ identity, validation, a small preview and staged outreach—not a launch promise
 - English QWERTY Split and Russian Split, with a central gap.
 - Shift, numbers, symbols, Enter, Space and Backspace thumb controls.
 - Momentary layers, language selection and sliding extra-character choices.
+- Held controls dim the half where the thumb first touched, while the held control
+  stays bright. Release or cancellation restores it; input admission is unchanged.
 - Optional horizontal Space cursor swipe (enable “Space swipe cursor move” in
   Preferences); no arrow-key panel or touchpad in the active split layouts.
 - System fonts and locally drawn controls; no font pack or bundled native code.
@@ -81,7 +83,9 @@ python3 -B -m unittest test_public_export test_english_layout test_branding
 
 **Validation status:** a clean unsigned build, focused checks and independent
 source/export review passed. Automated CI is **not enabled** in this initial
-snapshot; the full suite is **not checked**. No passing full-CI badge is claimed.
+snapshot; the full suite is **not checked**. Some older host tests reference
+`test-support` fixtures absent from this snapshot; those tests cannot run until
+the fixtures are restored. No passing full-CI badge is claimed.
 
 `ci/check.sh` is the full validation entry point for a CI worker: clean build,
 all root-level Python tests, seven Java host suites and the opt-in Android
@@ -89,8 +93,8 @@ cache/clean-equivalence test. `ci/github-actions.yml` is an **inactive template*
 a maintainer with workflow-install permission can copy it to
 `.github/workflows/ci.yml` to enable GitHub Actions. It has not been exercised
 end-to-end yet. The pipeline does not talk to a device, sign an APK or upload
-artifacts. Test sources and Android-independent adapters are included. Host
-tests do not replace device usability, accessibility or security testing.
+artifacts. The available host tests do not replace device usability,
+accessibility or security testing.
 
 ## Signing, installation and updates
 

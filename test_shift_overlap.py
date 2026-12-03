@@ -5,7 +5,7 @@ import os
 import subprocess
 import tempfile
 import unittest
-from test_held_space import method
+from test_held_space import input_methods, method
 
 ROOT = Path(__file__).parent
 POINTER = ROOT / 'build/source/app/src/main/java/rkr/simplekeyboard/inputmethod/keyboard/PointerTracker.java'
@@ -24,7 +24,7 @@ class ShiftOverlapTest(unittest.TestCase):
             'public void cancelTrackingForAction()', 'private void cancelBooHold(',
             'private boolean isMajorEnoughMoveToBeOnNewKey(', 'private void detectAndSendKey(',
         )
-        native = '\n'.join(method(source, signature) for signature in signatures)
+        native = input_methods(source, signatures)
         fixture = (ROOT / 'test-support/ShiftPointerHarness.java.in').read_text()
         fixture = fixture.replace('/* NATIVE_METHODS */', 'private boolean mBooThumbOwner;\n'+native)
         sdk = Path(os.environ['ANDROID_SDK_ROOT']) / 'platforms/android-35/android.jar'

@@ -24,6 +24,19 @@ def method(source, signature):
     return source[start:end]
 
 
+def input_methods(source, signatures):
+    """Keep real visual cleanup; fake only the new Android redraw boundary.
+
+    Input-only fixtures predate the held-half DrawingProxy callback. Dimming
+    tests compile that callback against their own recording drawing proxy.
+    """
+    native = '\n'.join(method(source, signature) for signature in
+                       (*signatures, 'private void clearBooHeldHalf()'))
+    return ('private int mBooDownWidth;\n'
+            'private void onBooHeldHalfChanged() {}\n' + native.replace(
+                'sDrawingProxy.onBooHeldHalfChanged();', 'onBooHeldHalfChanged();'))
+
+
 class HeldSpaceTest(unittest.TestCase):
     def test_prepared_native_move_release_and_cancel(self):
         self.assertIsNotNone(shutil.which('javac'), 'Java toolchain required')
@@ -33,7 +46,7 @@ class HeldSpaceTest(unittest.TestCase):
             'private void onMoveEvent(', 'private void onMoveEventInternal(',
             'private void onUpEventInternal(', 'public void cancelTrackingForAction()',
         )
-        native = '\n'.join(method(source, signature) for signature in signatures)
+        native = input_methods(source, signatures)
         fixture = (ROOT / 'test-support/SpacePointerHarness.java.in').read_text()
         fixture = fixture.replace('/* NATIVE_METHODS */', 'private boolean mBooThumbOwner;\n'+native)
         with tempfile.TemporaryDirectory(prefix='held-space-') as temporary:
