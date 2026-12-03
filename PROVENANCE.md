@@ -12,7 +12,7 @@ build input, not a legal chain-of-title guarantee or a complete security audit.
 | AOSP LatinIME and other upstream credited source | Inherited through Simple Keyboard; relevant original notices retained in files | Do not replace upstream copyright headers with the fork's name |
 | Upstream images | 14 image assets in the pinned upstream source; no separate conflicting asset terms identified in the inspected tree | Retained under upstream licensing; individual historical authorship not independently reconstructed |
 | Typography and fork control drawings | Android system typefaces; local Java Canvas paths | No bundled font files or third-party icon pack |
-| English Dvorak / Russian keyboard mapping | Standard functional arrangements encoded locally | No archived BOO letter map or BOO saved descriptor; legacy internal IDs remain |
+| English QWERTY / Russian keyboard mapping | Standard functional arrangements encoded locally | No archived BOO letter map or BOO saved descriptor; legacy internal IDs remain |
 | Android platform/JDK/build tools | External prerequisites; their own licenses and SDK terms apply | Not checked into this repository or included as binary dependencies in the app |
 
 Pinned archive SHA-256:
@@ -34,9 +34,9 @@ No license was identified in the public BOO creator repository during the audit.
 Attribution alone would not permit copying creator code, art or prose. To avoid
 relying on unresolved permission, this snapshot omits the saved descriptor,
 BOO-specific letter-map generator and its archive-only test. All template
-alphabet rows are generated directly from the local standard-Dvorak generator.
+alphabet rows are generated directly from the local standard-QWERTY generator.
 The licensed upstream Colemak XML supplies wrapper structure only, not its
-letter map. Existing active split-Dvorak and Russian functionality is retained.
+letter map. Existing active split-QWERTY and Russian functionality is retained.
 No creator screenshots, branding artwork, explanatory prose or source files
 are imported. Internal `Boo*` names are compatibility identifiers, not an added
 layout or a claim that the creator endorses this project.

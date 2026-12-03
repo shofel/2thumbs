@@ -43,7 +43,7 @@ public final class BooLayouts {
         final String layout = current == null ? "" : current.getKeyboardLayoutSet();
         final int checked = "boo_next".equals(layout) ? 0 : "boo_ru".equals(layout) ? 1 : -1;
         new AlertDialog.Builder(context).setTitle("2Thumbs layouts")
-                .setSingleChoiceItems(new String[]{"Dvorak Split", "Russian Split"}, checked, (dialog, which) -> {
+                .setSingleChoiceItems(new String[]{"QWERTY Split", "Russian Split"}, checked, (dialog, which) -> {
                     if (select(context, which == 0 ? "boo_next" : "boo_ru")) dialog.dismiss();
                     else Toast.makeText(context, "Layout could not be saved", Toast.LENGTH_LONG).show();
                 })

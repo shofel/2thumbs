@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Apply the 2Thumbs split-Dvorak/Russian overlay to Simple Keyboard 6.7."""
+"""Apply the 2Thumbs split-QWERTY/Russian overlay to Simple Keyboard 6.7."""
 from pathlib import Path
 import re
 import sys
 from d_layout import apply_d, NS
 from next_layout import apply_next
-from dvorak_letters import alphabet_rows
+from english_letters import alphabet_rows
 from license_notices import snapshot, annotate_changes
 
 
@@ -24,7 +24,7 @@ def prepare(root):
             text = re.sub(r'(<string name="english_ime_name"[^>]*>).*?(</string>)', r'\g<1>2Thumbs Keyboard\g<2>', text)
             path.write_text(text)
     res = main / 'res'
-    # The old resource IDs remain internal; templates now contain standard Dvorak,
+    # The old resource IDs remain internal; templates now contain standard QWERTY,
     # never the archived BOO arrangement. Upstream Colemak supplies only the
     # Apache-licensed keyboard wrapper/registry structure, with headers retained.
     for name in ('kbd', 'keyboard_layout_set'):
@@ -34,14 +34,14 @@ def prepare(root):
         '\n<include latin:keyboardLayout="@xml/row_boo4" />\n</merge>\n')
     apply_d(main)
     apply_next(main)
-    # Fresh installs start in English Split; no custom QWERTY option or BOO restoration.
+    # Fresh installs start in QWERTY Split; stock resources remain unchanged.
     settings = main / 'java/rkr/simplekeyboard/inputmethod/latin/settings/Settings.java'
     text = settings.read_text()
     old = 'prefs.getString(PREF_ENABLED_SUBTYPES, "")'
     assert text.count(old) == 1
     settings.write_text(text.replace(old, 'prefs.getString(PREF_ENABLED_SUBTYPES, "en_US:boo_next")'))
     manifest = main / 'AndroidManifest.xml'
-    text = manifest.read_text().replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.boo.keyboard" android:versionCode="43" android:versionName="6.7-2thumbs.43">\n    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />')
+    text = manifest.read_text().replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.boo.keyboard" android:versionCode="44" android:versionName="6.7-2thumbs.44">\n    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />')
     text = text.replace('<application', '<application', 1).replace('</application>', '<activity android:name=".LayoutTestActivity" android:exported="true" android:permission="android.permission.DUMP" android:label="2Thumbs typing test" android:theme="@android:style/Theme.Material.Light.NoActionBar" />\n    </application>')
     manifest.write_text(text)
     test = main / 'java/local/boo/keyboard/LayoutTestActivity.java'
@@ -69,7 +69,7 @@ def prepare(root):
     text = text.replace(anchor, anchor + '''
         final Preference booLayouts = new Preference(getActivity());
         booLayouts.setTitle("2Thumbs layouts");
-        booLayouts.setSummary("Choose Dvorak Split or Russian Split");
+        booLayouts.setSummary("Choose QWERTY Split or Russian Split");
         booLayouts.setOrder(-1);
         booLayouts.setOnPreferenceClickListener(preference -> {
             local.boo.keyboard.BooLayouts.showPicker(getActivity());
