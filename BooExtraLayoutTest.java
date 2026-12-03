@@ -66,9 +66,13 @@ public final class BooExtraLayoutTest {
         Path res=Paths.get(args[0]);
         for(String mode:new String[]{"alphabet","alphabetManualShifted","alphabetAutomaticShifted","alphabetShiftLocked"}) {
             boolean upper=!mode.equals("alphabet");List<Key> en=read(res.resolve("rows_boo_next.xml"),mode);
-            String origins="gscoui",targets="fngeiu",outputs=upper?"ĞŞÇÖÜİ":"ğşçöüı";
+            // Actual QWERTY inner edges: g ends the left half, y starts the right.
+            if(key(en,'g').cell.x!=376 || key(en,'g').cell.y!=100
+                    || key(en,'y').cell.x!=530 || key(en,'y').cell.y!=0)
+                throw new AssertionError("QWERTY inner-edge geometry changed");
+            String origins="gscoui",targets="fdviyu",outputs=upper?"ĞŞÇÖÜİ":"ğşçöüı";
             for(int i=0;i<origins.length();i++)check(en,origins.charAt(i),""+targets.charAt(i),""+outputs.charAt(i),upper,Locale.US);
-            check(en,'y',"p.","?/",upper,Locale.US);
+            check(en,'y',"ui","?/",upper,Locale.US);
             List<Key> ru=read(res.resolve("rows_boo_ru.xml"),mode);
             check(ru,'е',"к",upper?"Ё":"ё",upper,new Locale("ru"));
             check(ru,'ж',"д",upper?"Э":"э",upper,new Locale("ru"));

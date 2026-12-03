@@ -106,7 +106,7 @@ public class LayoutOptionsHostTest {
     check(m.enabled.contains(new Subtype("qwerty"))&&m.enabled.size()==4);
    }
    reset();BooLayouts.showPicker(context);check(AlertDialog.checked==-1);
-   check(java.util.Arrays.equals(AlertDialog.labels,new String[]{"Dvorak Split","Russian Split"}));
+   check(java.util.Arrays.equals(AlertDialog.labels,new String[]{"QWERTY Split","Russian Split"}));
    String[] options={"boo_next","boo_ru"};
    for(int index=0;index<options.length;index++){
     AlertDialog.listener.onClick(new AlertDialog(),index);check(m.current.layout.equals(options[index]));

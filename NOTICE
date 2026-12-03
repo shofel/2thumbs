@@ -11,7 +11,7 @@ The upstream README and LICENSE are retained in the generated build/source tree.
 The pinned upstream tree does not supply a NOTICE file; this is the fork's own
 attribution notice, not a representation that an upstream NOTICE was supplied.
 
-Changes in 2Thumbs include package identity/branding, split English Dvorak and
+Changes in 2Thumbs include package identity/branding, split English QWERTY and
 Russian resources, thumb controls, symbol/navigation layers, pointer and shift
 policies, language selection, visual treatment, tests and a standalone build.
 Modified upstream Java/XML/Gradle files receive explicit change notices during

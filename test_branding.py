@@ -11,8 +11,8 @@ class BrandingTest(unittest.TestCase):
         main=ROOT/'build/source/app/src/main'
         manifest=ET.parse(main/'AndroidManifest.xml').getroot()
         self.assertEqual(manifest.get('package'),'local.boo.keyboard')
-        self.assertEqual(manifest.get(A+'versionCode'),'43')
-        self.assertEqual(manifest.get(A+'versionName'),'6.7-2thumbs.43')
+        self.assertEqual(manifest.get(A+'versionCode'),'44')
+        self.assertEqual(manifest.get(A+'versionName'),'6.7-2thumbs.44')
         names=[]
         for path in (main/'res').glob('values*/*.xml'):
             for e in ET.parse(path).getroot().findall('string'):
@@ -26,7 +26,7 @@ class BrandingTest(unittest.TestCase):
     def test_split_only_picker_and_unsigned_build_do_not_access_signing_keys(self):
         picker=(ROOT/'BooLayouts.java').read_text()
         self.assertIn('setTitle("2Thumbs layouts")',picker)
-        self.assertIn('new String[]{"Dvorak Split", "Russian Split"}',picker)
+        self.assertIn('new String[]{"QWERTY Split", "Russian Split"}',picker)
         settings=(ROOT/'build/source/app/src/main/java/rkr/simplekeyboard/inputmethod/latin/settings/SettingsFragment.java').read_text()
         self.assertIn('setTitle("2Thumbs layouts")',settings)
         script=(ROOT/'build.sh').read_text()

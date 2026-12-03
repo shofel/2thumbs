@@ -1,12 +1,12 @@
 # 2Thumbs Keyboard
 
-An experimental Android keyboard with English Dvorak and Russian split layouts,
-a two-thumb footer, direct symbols and a number/navigation panel.
+An experimental Android keyboard with English QWERTY and Russian split layouts,
+a two-thumb footer, direct symbols and a number panel.
 Based on [Simple Keyboard](https://github.com/rkkr/simple-keyboard).
 
 **Source-only initial release.** No supported signed APK is published yet.
 Android 7.0 (API 24) or newer; build target API 35. Current source version is
-`6.7-2thumbs.43`. This is not a claim that a particular privately built APK
+`6.7-2thumbs.44`. This is not a claim that a particular privately built APK
 matches this public snapshot.
 
 ## Release and promotion
@@ -19,12 +19,20 @@ identity, validation, a small preview and staged outreach—not a launch promise
 
 ## What it does
 
-- English Dvorak Split and Russian Split, with a central gap.
-- Shift, number/navigation, symbols, Enter, Space and Backspace thumb controls.
-- Momentary layers, language selection and navigation/editing gestures.
+- English QWERTY Split and Russian Split, with a central gap.
+- Shift, numbers, symbols, Enter, Space and Backspace thumb controls.
+- Momentary layers, language selection and sliding extra-character choices.
+- Optional horizontal Space cursor swipe (enable “Space swipe cursor move” in
+  Preferences); no arrow-key panel or touchpad in the active split layouts.
 - System fonts and locally drawn controls; no font pack or bundled native code.
 
-This is a work in progress, not a medical device. Dvorak on a phone is **not
+[Open the visual feature guide](docs/visual-guide.html) (download and open locally;
+self-contained, no scripts or external assets). Its diagrams cover EN/RU,
+borrowed layers, mirrored holds, tap-to-stay panels, basics and extra characters.
+Regenerate it with `python3 -B docs/render_guide.py`; check it with
+`python3 -B -m unittest -v test_visual_guide`.
+
+This is a work in progress, not a medical device. QWERTY on a phone is **not
 proven safer, faster, or an RSI treatment**. Reach, grip, thumb workload and
 learning/correction effort can make a layout uncomfortable. Try short,
 low-stakes sessions, keep a familiar input method available, adjust geometry
@@ -68,7 +76,7 @@ Build first: resource and Java integration checks need `build/source` and
 `build/classes`. For a local focused check:
 
 ```sh
-python3 -B -m unittest test_public_export test_dvorak test_branding
+python3 -B -m unittest test_public_export test_english_layout test_branding
 ```
 
 **Validation status:** a clean unsigned build, focused checks and independent
@@ -132,4 +140,4 @@ See [PROVENANCE.md](PROVENANCE.md) for component and asset scope.
 
 Archived BOO layout data, creator code/artwork/docs and private development
 records are not part of this snapshot. Some internal class/resource IDs still
-contain `Boo`/`boo` for compatibility; the active English layout is Dvorak.
+contain `Boo`/`boo` for compatibility; the active English layout is QWERTY.

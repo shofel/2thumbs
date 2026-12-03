@@ -4,7 +4,7 @@ import re
 from d_layout import NS, UNIT, action, char_key, element, style, row, patch
 from semantic_symbols import symbols_semantic_rows
 from nav_gesture import apply_touchpad
-from dvorak_letters import apply_dvorak
+from english_letters import apply_english
 from thumb_visuals import apply_thumb_visuals
 
 
@@ -72,7 +72,7 @@ def apply_next(main):
     res = main/'res/xml'
     arrays = main/'res/values/donottranslate.xml'
     patch(arrays, '<item>colemak</item>', '<item>colemak</item>\n        <item>boo_next</item>')
-    patch(arrays, '<item>Colemak</item>', '<item>Colemak</item>\n        <item>Dvorak Split</item>')
+    patch(arrays, '<item>Colemak</item>', '<item>Colemak</item>\n        <item>QWERTY Split</item>')
     (res/'row_boo_next4.xml').write_text(f'<merge xmlns:latin="{NS}">\n{footer_next()}\n</merge>')
     (res/'rows_boo_next.xml').write_text((res/'rows_boo.xml').read_text().replace(
         '@xml/row_boo4', '@xml/row_boo_next4'))
@@ -87,7 +87,7 @@ def apply_next(main):
         (res/f'rows_boo_next_{name}.xml').write_text(f'<merge xmlns:latin="{NS}">\n{body}\n</merge>')
         (res/f'kbd_boo_next_{name}.xml').write_text((res/f'kbd_boo_{name}.xml').read_text().replace(
             f'@xml/rows_boo_{name}', f'@xml/rows_boo_next_{name}'))
-    apply_dvorak(res)
+    apply_english(res)
     apply_touchpad(main)
     apply_thumb_visuals(main)
     from russian_layout import apply_russian
