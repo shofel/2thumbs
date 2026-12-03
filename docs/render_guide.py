@@ -47,13 +47,30 @@ def key_cell(col, row, label, active=False, dim=False):
     cls = 'see' if active else 'muted' if dim else ''
     width = 3 if active else 1
     opacity = '.16' if active else '.04'
-    return (f'<g class="{cls}" data-cell="{row}:{col}" data-key="{escape(label, quote=True)}">'
+    return (f'<g class="{cls}" data-cell="{row}:{col}" data-key="{escape(label, quote=True)}" '
+            f'data-dimmed="{str(dim).lower()}" opacity="{0.24 if dim else 1}">'
             f'<rect x="{x-26}" y="{y-27}" width="52" height="54" rx="8" '
             f'fill="currentColor" fill-opacity="{opacity}" stroke="currentColor" stroke-opacity=".6" stroke-width="{width}"/>'
             f'<text x="{x}" y="{y+10}" text-anchor="middle" font-size="{26 if len(label)>1 else 32}" fill="currentColor">{escape(label)}</text></g>')
 
 
-def keyboard(mode='en', *, active=(), held=(), fingers=(), output='', overlays=None, language='en', slide=None, chooser=False):
+def thumb(row, col, gesture):
+    """Mirrored, translucent thumb silhouette; the key label remains visible."""
+    x, y = point(col, row)
+    side = 'left' if col < 5 else 'right'
+    mirror = 1 if side == 'left' else -1
+    return (f'<g class="see" data-thumb="{side}" data-gesture="{gesture}">'
+            f'<g transform="translate({x} {y}) scale({mirror} 1)">'
+            '<path d="M -31 60 C -31 41 -24 27 -21 12 L -19 -3 C -17 -17 -9 -24 2 -23 '
+            'C 14 -22 21 -12 20 1 L 17 20 C 17 35 15 47 17 60 Z" '
+            'fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/>'
+            '<path d="M -10 1 L -9 -7 Q 0 -16 10 -6 L 10 2 Q 0 7 -10 1 Z" '
+            'fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/></g>'
+            f'<circle cx="{x}" cy="{y}" r="23" fill="none" stroke="currentColor" '
+            f'stroke-width="2" stroke-dasharray="{"4 4" if gesture == "tap" else "none"}"/></g>')
+
+
+def keyboard(mode='en', *, active=(), held=(), fingers=(), output='', overlays=None, language='en', slide=None, chooser=False, motion='tap'):
     """All markers use physical cells; overlays change labels, never geometry."""
     rows = keys_for(mode)
     if chooser:
@@ -65,9 +82,11 @@ def keyboard(mode='en', *, active=(), held=(), fingers=(), output='', overlays=N
         rows[row][col] = label
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 640 345" style="width:100%;height:auto;display:block">',
              f'<title>{escape(output or mode + " keyboard")}</title>']
+    busy = {c >= 5 for r, c in held if r == 3}
     for r, row in enumerate(rows):
         for c, label in enumerate(row):
-            parts.append(key_cell(c, r, label, (r, c) in active or (r, c) in held))
+            parts.append(key_cell(c, r, label, (r, c) in active or (r, c) in held,
+                                  (c >= 5) in busy and (r, c) not in held))
     for r, c in held:
         x, y = point(c, r)
         parts.append(f'<g class="see"><rect x="{x-25}" y="{y+17}" width="50" height="8" rx="4" fill="currentColor"/></g>')
@@ -77,10 +96,14 @@ def keyboard(mode='en', *, active=(), held=(), fingers=(), output='', overlays=N
         dx = 1 if xx > x else -1
         parts.append(f'<g class="see" fill="none" stroke="currentColor" stroke-width="4"><path d="M{x},{y-34} L{xx},{yy-34}"/>'
                      f'<path d="M{xx-dx*10},{yy-38} L{xx},{yy-34} L{xx-dx*10},{yy-25}"/></g>')
-    for r, c in fingers:
-        x, y = point(c, r)
-        parts.append(f'<g class="see" fill="none" stroke="currentColor" stroke-width="3"><circle cx="{x}" cy="{y}" r="24" stroke-dasharray="5 3"/>'
-                     f'<circle cx="{x}" cy="{y+18}" r="5" fill="currentColor"/></g>')
+    for r, c in sorted(set(fingers) | set(held)):
+        gesture = 'hold' if (r, c) in held else 'swipe' if slide else motion
+        parts.append(thumb(r, c, gesture))
+        cue = {'hold': 'HOLD ↓ · keep down', 'tap': 'TAP ↓↑ · touch + lift',
+               'swipe': 'SWIPE · keep contact'}[gesture]
+        side = 'LEFT' if c < 5 else 'RIGHT'
+        parts.append(f'<text class="see" x="{150 if c < 5 else 490}" y="296" '
+                     f'text-anchor="middle" fill="currentColor" font-size="14">{side} · {cue}</text>')
     parts.append(f'<text x="320" y="326" text-anchor="middle" fill="currentColor" font-size="26">{escape(output)}</text></svg>')
     return ''.join(parts)
 
@@ -117,7 +140,8 @@ def render():
              '<section class="card pass"><strong>I matched these diagrams to the layout source.</strong><p>Two split halves. Six thumb controls. Borrow a layer, type, let go.</p></section>',
              '<section class="card pending"><strong>I have not verified this on your phone.</strong><p>Keep a familiar keyboard enabled. Try only harmless sample text; stop if typing hurts. Android 7.0 or newer.</p></section>',
              '<section class="card info"><h2>Read the pictures</h2>',
-             flow('Outlined circle = finger', 'Thick underline = keep holding', 'Arrow above keys = same-finger slide', 'Bottom line = result'),
+             flow('Transparent thumb + LEFT / RIGHT = which hand', 'TAP ↓↑ = touch then lift', 'HOLD ↓ = keep down'),
+             flow('Solid ring + underline = held key', 'Dimmed half = no new touch there', 'Arrow = same-thumb swipe', 'Bottom line = result'),
              '<p class="muted">Illustrations, not screenshots. Key positions match the split layouts; letter case and the Enter action can vary with the app.</p></section>',
              '<details><summary>Before starting: install → enable → select</summary>',
              '<p>These features require an installable signed build, already installed, enabled and selected. An unsigned developer APK cannot be installed.</p>',
@@ -128,12 +152,13 @@ def render():
              '<p class="muted">Android labels and picker placement vary by phone/version. This page does not install or activate anything.</p></details>',
              '<ol class="steps">']
     parts.append(section('Switch languages',
-        frames(frame('① On letters, find NUM; press and hold', 'en', active=((3, 3),), fingers=((3, 3),), output='NUM is this left thumb control'),
-               frame('② Keep NUM down; tap RU with the other finger', 'num', held=((3, 3),), fingers=((0, 2),), active=((0, 2),), output='Held NUM now reads ABC'),
-               frame('③ Release NUM', 'ru', language='ru', output='Russian letters'))
-        + flow('English → NUM + RU → release', 'Russian → NUM + EN → release')
-        + flow('Language selected + NUM still held', 'Letters + EN/RU', 'Release NUM → full alphabet')
-        + flow('Alternative: quick NUM tap', 'Tap EN / RU'),
+        frames(frame('① RIGHT thumb: hold Space until NUM appears', 'en', active=((3, 6),), fingers=((3, 6),), motion='hold', output='Keep the right thumb down'),
+               frame('② LEFT thumb: tap RU; right keeps holding', 'num', held=((3, 6),), fingers=((0, 2),), active=((0, 2),), output='Left side remains available'),
+               frame('③ Lift the language thumb, then release Space', 'ru', language='ru', output='Russian letters'))
+        + flow('Space held → tap RU → release', 'Space held → tap EN → release')
+        + flow('Language selected + Space still held', 'Letters + EN/RU', 'Release Space → full alphabet')
+        + flow('Alternative: quick NUM tap AND LIFT', 'Then tap EN / RU')
+        + '<p class="muted">A held control occupies its own half. Do not hold left NUM and try to start another left-side touch on EN/RU.</p>',
         'the selected alphabet: QWERTY for EN, Russian for RU.'))
     parts.append(section('Borrow numbers or symbols — no trip back',
         frames(frame('① Hold NUM; tap 7 with the other thumb', 'num', held=((3, 3),), fingers=((0, 6),), active=((0, 6),), output='7'),
@@ -154,7 +179,7 @@ def render():
         'NUM/Space and SYM/Enter borrowing the same layers; Shift/Backspace borrowing capitals.'))
     parts.append(section('Want to stay? Tap a layer instead',
         frames(frame('① Quickly tap and lift NUM', 'en', active=((3, 3),), fingers=((3, 3),), output='Tap, do not hold'),
-               frame('② Type several digits hands-free', 'num', output='789'),
+               frame('② Type several digits without holding a layer key', 'num', output='789'),
                frame('③ Quickly tap ABC to return', 'num', active=((3, 3),), fingers=((3, 3),), output='ABC → letters'))
         + flow('Isolated tap: under 200 ms (0.2 s)', 'Panel stays; no fingers held')
         + flow('NUM → digits → ABC', 'SYM → symbols → ABC', 'Russian return label: АБВ'),
@@ -166,18 +191,18 @@ def render():
         + flow('⇧ tap: under 200 ms (0.2 s)', 'Tap ⇧: a ↔ A')
         + flow('↵ = Return / Send / Search / Next', 'Hold ⌫: Shift, not repeat-delete'),
         'a normal space/action/deletion on a tap, and case changes without changing punctuation.'))
-    parts.append(section('Extra characters: slide to ё',
-        frames(frame('① Press е; keep the SAME finger down', 'ru', language='ru', held=((0, 4),), fingers=((0, 4),), output='500 ms (half a second) → labels'),
-               frame('② Slide LEFT onto the revealed ё', 'ru', language='ru', active=((0, 3),), overlays={(0, 3): RUSSIAN_EXTRAS['е']}, fingers=((0, 3),), slide=((0, 4), (0, 3)), output='ё replaces the neighbouring к label'),
-               frame('③ Release on ё', 'ru', language='ru', output='ё'))
-        + flow('е → ё', 'ь → ъ', 'ж → э', 'Shift first → Ё / Ъ / Э')
-        + flow('Same finger: hold → slide → release', 'Hold in place + release → е', 'Lift outside keyboard → cancel')
-        + flow('SYM: - → — / _'),
+    parts.append(section('Extra characters: swipe straight to ё',
+        frames(frame('① Touch е and start swiping LEFT immediately', 'ru', language='ru', active=((0, 4),), fingers=((0, 4),), motion='swipe', output='No hold or wait required'),
+               frame('② SAME thumb slides onto ё', 'ru', language='ru', active=((0, 3),), overlays={(0, 3): RUSSIAN_EXTRAS['е']}, fingers=((0, 3),), slide=((0, 4), (0, 3)), output='Left neighbour: к → ё'),
+               frame('③ Lift on ё to choose it', 'ru', language='ru', output='ё'))
+        + flow('Touch е → swipe left → lift', 'е → ё', 'ь → ъ', 'ж → э', 'Shift first → Ё / Ъ / Э')
+        + flow('Optional: wait 500 ms (half a second) → labels', 'A known swipe needs NO waiting')
+        + flow('Stay in place + lift → е', 'Lift outside keyboard → cancel', 'SYM: - → — / _'),
         'ё inserted, then the ordinary Russian layout restored.'))
     parts.append('</ol><details><summary>Optional: move the cursor with a Space swipe</summary>'
                  + flow('Open 2Thumbs app → Preferences', 'Space swipe cursor move → ON', 'Default: OFF')
                  + flow('One simple way', 'Touch Space and slide promptly'))
-    parts.append(frames(frame('Touch Space; start moving promptly', 'en', fingers=((3, 6),), output='Try a short horizontal slide'),
+    parts.append(frames(frame('Touch Space; start moving promptly', 'en', fingers=((3, 6),), motion='swipe', output='Try a short horizontal slide'),
                         frame('Slide left or right, then lift', 'en', fingers=((3, 5),), slide=((3, 6), (3, 5)), output='ab|cd → a|bcd')))
     parts.append(flow('Gesture enabled + early horizontal slide', 'Cursor moves; no space is typed')
                  + '<p class="muted">The active layouts do not contain arrow keys, Home/End, clipboard tools or a touchpad. Swipe behavior depends on settings and the destination app.</p></details>')
