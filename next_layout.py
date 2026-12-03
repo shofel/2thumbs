@@ -119,3 +119,5 @@ def apply_next(main):
     apply_extra_choices(main/'java/rkr/simplekeyboard/inputmethod')
     from thumb_contacts import apply_thumb_contacts
     apply_thumb_contacts(main/'java/rkr/simplekeyboard/inputmethod')
+    from held_half import apply_held_half
+    apply_held_half(main/'java/rkr/simplekeyboard/inputmethod')
