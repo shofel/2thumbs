@@ -73,6 +73,58 @@ class VisualGuideTest(unittest.TestCase):
         self.assertIn('Default: OFF', render())
         self.assertIn('Space swipe cursor move', render())
 
+    def test_transparent_oriented_thumbs_and_distinct_tap_hold_swipe_cues(self):
+        ns = '{http://www.w3.org/2000/svg}'
+        root = ET.fromstring(keyboard('num', held=((3, 6),), fingers=((0, 2),)))
+        thumbs = {g.get('data-thumb'): g for g in root.iter(ns+'g') if g.get('data-thumb')}
+        self.assertEqual(set(thumbs), {'left', 'right'})
+        self.assertEqual(thumbs['left'].get('data-gesture'), 'tap')
+        self.assertEqual(thumbs['right'].get('data-gesture'), 'hold')
+        for side, mirror in [('left', 1), ('right', -1)]:
+            transform = thumbs[side].find(ns+'g').get('transform')
+            self.assertIn(f'scale({mirror} 1)', transform)
+            pad = next(thumbs[side].iter(ns+'path'))
+            self.assertGreater(float(pad.get('fill-opacity')), 0)
+            self.assertLess(float(pad.get('fill-opacity')), .3)
+        xml = ET.tostring(root, encoding='unicode')
+        self.assertIn('LEFT · TAP ↓↑', xml)
+        self.assertIn('RIGHT · HOLD ↓', xml)
+        self.assertEqual(len(thumbs), 2)
+        swipe = ET.fromstring(keyboard('ru', fingers=((0, 3),), slide=((0, 4), (0, 3))))
+        self.assertEqual(next(g for g in swipe.iter(ns+'g') if g.get('data-thumb')).get('data-gesture'), 'swipe')
+
+    def test_only_held_control_half_dims_including_its_language_selectors(self):
+        ns = '{http://www.w3.org/2000/svg}'
+        for mode, col in [('en', 2), ('num', 3), ('sym', 4), ('sym', 5), ('num', 6), ('en', 7)]:
+            with self.subTest(mode=mode, col=col):
+                root = ET.fromstring(keyboard(mode, held=((3, col),)))
+                for g in root.iter(ns+'g'):
+                    if not g.get('data-cell'):
+                        continue
+                    row, c = map(int, g.get('data-cell').split(':'))
+                    dim = (c >= 5) == (col >= 5) and (row, c) != (3, col)
+                    self.assertEqual(g.get('data-dimmed'), str(dim).lower())
+                    self.assertEqual(float(g.get('opacity')), .24 if dim else 1)
+        for options in [{}, {'fingers': ((3, 6),), 'motion': 'hold'},
+                        {'fingers': ((0, 4),), 'motion': 'swipe'}]:
+            self.assertNotIn('data-dimmed="true"', keyboard(**options))
+
+    def test_language_gesture_uses_opposite_half_and_extra_swipe_has_no_wait(self):
+        text = render()
+        self.assertIn('RIGHT thumb: hold Space until NUM appears', text)
+        self.assertIn('LEFT thumb: tap RU; right keeps holding', text)
+        self.assertNotIn('Keep NUM down; tap RU', text)
+        self.assertIn('quick NUM tap AND LIFT', text)
+        section = text.split('Extra characters:')[1].split('</li>')[0]
+        self.assertIn('start swiping LEFT immediately', section)
+        self.assertIn('No hold or wait required', section)
+        self.assertIn('Optional: wait 500 ms', section)
+        self.assertNotIn('hold → slide', section)
+        optional = text.split('Optional: move the cursor')[1].split('Keep a way back')[0]
+        self.assertIn('data-gesture="swipe"', optional)
+        self.assertNotIn('data-gesture="tap"', optional)
+        self.assertNotIn('hands-free', text)
+
     def test_yo_replaces_actual_left_neighbour_and_auxiliary_labels_match_language(self):
         text = keyboard('ru', overlays={(0, 3): 'ё'}, language='ru')
         root = ET.fromstring(text)
