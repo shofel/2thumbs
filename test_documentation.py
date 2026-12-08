@@ -110,7 +110,11 @@ class DocumentationTest(unittest.TestCase):
                 path.write_text(text)
             source = root/'english_letters.py'
             with patch.object(sys, 'pycache_prefix', None):
-                py_compile.compile(str(source), doraise=True)
+                # Nix sets SOURCE_DATE_EPOCH, which otherwise selects hash-based
+                # bytecode. This regression specifically needs a valid stale
+                # timestamp cache to prove the renderer bypasses it.
+                py_compile.compile(str(source), doraise=True,
+                                   invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
             stamp = source.stat()
             original = source.read_text()
             changed = original.replace('qwertyuiop', 'poiuytrewq')
