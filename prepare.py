@@ -41,9 +41,12 @@ def prepare(root, layout='qwerty', preview=False):
     for name in ('prefs_screen_preferences.xml', 'app_restrictions.xml'):
         preferences = res / 'xml' / name
         text = preferences.read_text()
-        for key in ('space', 'delete'):
-            pattern = rf'(android:key="pref_{key}_swipe"[\s\S]*?android:defaultValue=")false(\")'
-            text, count = re.subn(pattern, r'\g<1>true\2', text)
+        for key, before, after in (
+                ('pref_space_swipe', 'false', 'true'),
+                ('pref_delete_swipe', 'false', 'true'),
+                ('pref_show_special_chars', 'true', 'false')):
+            pattern = rf'(android:key="{key}"[\s\S]*?android:defaultValue="){before}(\")'
+            text, count = re.subn(pattern, rf'\g<1>{after}\2', text)
             assert count == 1, (name, key, count)
         preferences.write_text(text)
     (res / 'values/2thumbs_build.xml').write_text(
@@ -54,10 +57,13 @@ def prepare(root, layout='qwerty', preview=False):
     old = 'prefs.getString(PREF_ENABLED_SUBTYPES, "")'
     assert text.count(old) == 1
     text = text.replace(old, 'prefs.getString(PREF_ENABLED_SUBTYPES, "en_US:boo_next")')
-    for key in ('SPACE', 'DELETE'):
-        old = f'prefs.getBoolean(PREF_{key}_SWIPE, false)'
+    for key, before, after in (
+            ('SPACE_SWIPE', 'false', 'true'),
+            ('DELETE_SWIPE', 'false', 'true'),
+            ('SHOW_SPECIAL_CHARS', 'true', 'false')):
+        old = f'prefs.getBoolean(PREF_{key}, {before})'
         assert text.count(old) == 1
-        text = text.replace(old, f'prefs.getBoolean(PREF_{key}_SWIPE, true)')
+        text = text.replace(old, f'prefs.getBoolean(PREF_{key}, {after})')
     settings.write_text(text)
     manifest = main / 'AndroidManifest.xml'
     text = manifest.read_text().replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.boo.keyboard" android:versionCode="44" android:versionName="6.7-2thumbs.44">\n    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />')
