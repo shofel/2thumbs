@@ -99,6 +99,8 @@ def prepare(root, layout='qwerty', preview=False):
         });
         preferenceScreen.addPreference(booLayouts);''')
     fragment.write_text(text)
+    from split_settings import apply_split_settings
+    apply_split_settings(main)
     if preview:
         from preview_identity import apply_preview_identity
         apply_preview_identity(root)

@@ -56,8 +56,13 @@ bash build.sh --clean --layout dvorak  # dist/2thumbs-dvorak-unsigned.apk
 Every build contains **QWERTY Split and Dvorak Split**. Choose either in the app's
 **2Thumbs layouts** picker, alongside Russian Split. The saved English arrangement
 is independent of the English/Russian language choice: EN and the once-per-boot
-English default return to that arrangement. Native Languages lists it as
-**English Split**, not an extra language. Controls, symbols, numbers and
+English default return to that arrangement. This three-way picker is the only
+language/layout menu: the stock Languages and per-language layout menus are
+hidden and excluded from the settings-fragment allowlist. Compatibility shells
+for Android-restored old stock screens expose only the split picker. Existing saved subtype
+lists and stock resources are retained, not migrated or deleted; previously enabled
+stock layouts may still be reached by the existing cycling mechanism. The picker
+itself offers only the three split choices. Controls, symbols, numbers and
 extra-character behavior stay shared. `--layout` now selects only the initial
 English default when no runtime choice is saved.
 The Dvorak rows are the existing public layout from
@@ -77,8 +82,8 @@ alternatives, not side-by-side apps. The existing native English subtype
 An installation without that new preference follows the build default, preserving
 the previous build-time arrangement when updating with the same build option.
 Space-swipe and delete-swipe defaults are now ON in both XML and runtime reads;
-explicit saved OFF values are preserved. No existing preferences are reset or
-settings hidden. Side-by-side Preview packaging and a signed APK are not delivered
+explicit saved OFF values are preserved. No existing preferences are reset;
+only the stock language/layout menus are hidden. Side-by-side Preview packaging and a signed APK are not delivered
 by this build option.
 
 ## Test
