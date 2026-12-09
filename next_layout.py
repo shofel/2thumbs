@@ -73,7 +73,7 @@ def apply_next(main, layout='qwerty'):
     res = main/'res/xml'
     arrays = main/'res/values/donottranslate.xml'
     patch(arrays, '<item>colemak</item>', '<item>colemak</item>\n        <item>boo_next</item>')
-    patch(arrays, '<item>Colemak</item>', '<item>Colemak</item>\n        <item>'+LAYOUT_NAMES[layout]+'</item>')
+    patch(arrays, '<item>Colemak</item>', '<item>Colemak</item>\n        <item>English Split</item>')
     (res/'row_boo_next4.xml').write_text(f'<merge xmlns:latin="{NS}">\n{footer_next()}\n</merge>')
     (res/'rows_boo_next.xml').write_text((res/'rows_boo.xml').read_text().replace(
         '@xml/row_boo4', '@xml/row_boo_next4'))

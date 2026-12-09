@@ -11,6 +11,9 @@ STUBS = {name: BOOT_STUBS[name] for name in (
     'android/content/SharedPreferences.java',
     'local/boo/keyboard/latin/Subtype.java',
 )}
+STUBS['android/content/SharedPreferences.java'] = STUBS['android/content/SharedPreferences.java'].replace(
+    'int getInt(String key,int fallback);',
+    'int getInt(String key,int fallback); String getString(String key,String fallback);')
 STUBS.update({
     'android/content/Context.java': '''package android.content;
 public class Context { public Context getApplicationContext(){return this;}
@@ -39,13 +42,14 @@ public class Toast { public static final int LENGTH_LONG=1;
     'local/boo/keyboard/compat/PreferenceManagerCompat.java': '''package local.boo.keyboard.compat;
 import android.content.*;
 public class PreferenceManagerCompat {
- public static boolean fail; public static int commits;
+ public static boolean fail; public static int commits; public static String english;
  public static SharedPreferences getDeviceSharedPreferences(Context c){return new SharedPreferences(){
-  public int getInt(String key,int fallback){return fallback;}
-  public Editor edit(){return new Editor(){
-   public Editor putString(String k,String v){return this;}
+  public String getString(String key,String fallback){return english==null?fallback:english;}
+   public int getInt(String key,int fallback){return fallback;}
+  public Editor edit(){return new Editor(){String next;
+   public Editor putString(String k,String v){if(k.equals("two_thumbs_english_layout"))next=v;return this;}
    public Editor putInt(String k,int v){return this;}
-   public boolean commit(){commits++;return !fail;}
+   public boolean commit(){commits++;if(!fail&&next!=null)english=next;return !fail;}
   };}
  };}
 }''',
@@ -53,7 +57,9 @@ public class PreferenceManagerCompat {
 import android.content.Context; import java.util.*;
 public class RichInputMethodManager {
  public static final RichInputMethodManager INSTANCE=new RichInputMethodManager();
- public static int inits; public boolean rejectSet; public String rejectAdd;
+ public static int inits; public static int refreshes;
+  public void refreshCurrentSubtype(){refreshes++;}
+  public boolean rejectSet; public String rejectAdd;
  public final List<Subtype> enabled=new ArrayList<>(); public Subtype current;
  public static void init(Context c){inits++;}
  public static RichInputMethodManager getInstance(){return INSTANCE;}
@@ -88,7 +94,8 @@ public class LayoutOptionsHostTest {
  static RichInputMethodManager m=RichInputMethodManager.INSTANCE;
  static void check(boolean value){if(!value)throw new AssertionError();}
  static void reset(){m.enabled.clear();m.current=null;m.rejectSet=false;m.rejectAdd=null;
-  PreferenceManagerCompat.commits=0;PreferenceManagerCompat.fail=false;SubtypeLocaleUtils.missing=null;}
+  PreferenceManagerCompat.commits=0;PreferenceManagerCompat.fail=false;PreferenceManagerCompat.english=null;
+   RichInputMethodManager.refreshes=0;SubtypeLocaleUtils.missing=null;}
  public static void main(String[] args){
    for(String unsupported:new String[]{null,"boo","qwerty","dvorak","", "QWERTY"}){
     int before=RichInputMethodManager.inits;
@@ -105,14 +112,23 @@ public class LayoutOptionsHostTest {
     m.addSubtype(new Subtype("qwerty"));check(BooLayouts.select(context,target));
     check(m.enabled.contains(new Subtype("qwerty"))&&m.enabled.size()==4);
    }
-   reset();BooLayouts.showPicker(context);check(AlertDialog.checked==-1);
-   check(java.util.Arrays.equals(AlertDialog.labels,new String[]{"QWERTY Split","Russian Split"}));
+   reset();final boolean DEFAULT_DVORAK=false;
+    check(BooLayouts.isDvorak(context)==DEFAULT_DVORAK);
+    BooLayouts.showPicker(context);check(AlertDialog.checked==-1);
+   check(java.util.Arrays.equals(AlertDialog.labels,new String[]{"QWERTY Split","Dvorak Split","Russian Split"}));
    String[] options={"boo_next","boo_ru"};
-   for(int index=0;index<options.length;index++){
-    AlertDialog.listener.onClick(new AlertDialog(),index);check(m.current.layout.equals(options[index]));
+   String[] pickerTargets={"boo_next","boo_next","boo_ru"};
+    for(int index=0;index<pickerTargets.length;index++){
+    AlertDialog.listener.onClick(new AlertDialog(),index);check(m.current.layout.equals(pickerTargets[index]));
     BooLayouts.showPicker(context);check(AlertDialog.checked==index);
    }
-   m.current=new Subtype("qwerty");BooLayouts.showPicker(context);check(AlertDialog.checked==-1);
+   check(BooLayouts.isDvorak(context)); // Russian never resets the English choice.
+    check(BooLayouts.select(context,"boo_next"));check(BooLayouts.isDvorak(context));
+    int refreshed=RichInputMethodManager.refreshes;
+    check(BooLayouts.selectEnglish(context,"qwerty"));check(!BooLayouts.isDvorak(context));
+    check(RichInputMethodManager.refreshes==refreshed+1);
+    check(!BooLayouts.selectEnglish(context,"boo"));
+    m.current=new Subtype("qwerty");BooLayouts.showPicker(context);check(AlertDialog.checked==-1);
    for(String missing:options){
     reset();SubtypeLocaleUtils.missing=missing;check(!BooLayouts.select(context,"boo_ru"));
     check(PreferenceManagerCompat.commits==0);

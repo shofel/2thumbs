@@ -70,7 +70,9 @@ class VisualGuideTest(unittest.TestCase):
         self.assertEqual([row[5:] for row in num], [list('-789:'), list('/456.'), list('0123,')])
         self.assertTrue(all(c in ' ENRU0123456789-:./,' for row in num for label in row for c in label))
         self.assertIn('do not contain arrow keys', render())
-        self.assertIn('Default: OFF', render())
+        self.assertIn('Space swipe cursor move → ON by default', render())
+        self.assertIn('Delete swipe → ON by default', render())
+        self.assertIn('Saved OFF stays OFF', render())
         self.assertIn('Space swipe cursor move', render())
 
     def test_transparent_oriented_thumbs_and_distinct_tap_hold_swipe_cues(self):

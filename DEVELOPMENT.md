@@ -43,7 +43,7 @@ It neither reads nor creates signing keys and never installs anything.
 content hashes; `--clean` invalidates stage caches. Byte-for-byte reproducibility
 across different toolchains/hosts has not been established.
 
-### Choose the English arrangement at build time
+### Choose the English arrangement at runtime (or its initial build default)
 
 Use the same branch and build command with one option:
 
@@ -53,9 +53,13 @@ bash build.sh --clean --layout dvorak  # dist/2thumbs-dvorak-unsigned.apk
 # With Nix: nix-shell --run 'bash build.sh --clean --layout dvorak'
 ```
 
-This selects one English arrangement, not a third in-app language. Both builds
-keep Russian, the six thumb controls, symbols, numbers and extra-character
-behavior. The in-app picker and Settings label name the selected arrangement.
+Every build contains **QWERTY Split and Dvorak Split**. Choose either in the app's
+**2Thumbs layouts** picker, alongside Russian Split. The saved English arrangement
+is independent of the English/Russian language choice: EN and the once-per-boot
+English default return to that arrangement. Native Languages lists it as
+**English Split**, not an extra language. Controls, symbols, numbers and
+extra-character behavior stay shared. `--layout` now selects only the initial
+English default when no runtime choice is saved.
 The Dvorak rows are the existing public layout from
 [before the QWERTY change](https://github.com/shofel/2thumbs/blob/33c4f2ebc0c5fb7fdece4aa1cd69c4faac183009/dvorak_letters.py#L5),
 not the excluded BOO mapping. The offline guide currently illustrates QWERTY;
@@ -67,9 +71,14 @@ shared. `--clean` invalidates the selected choice's stage cache, not the other
 choice. Distinct APK filenames prevent one choice overwriting the other.
 A generated `two_thumbs_english_layout` string resource records the choice.
 Both still use package `local.boo.keyboard` and version `6.7-2thumbs.44`: they are
-alternatives, not side-by-side apps. Replacing a build changes the English
-`boo_next` layout even for existing preferences; it does not migrate or reset
-preferences. Side-by-side Preview packaging and a signed APK are not delivered
+alternatives, not side-by-side apps. The existing native English subtype
+`boo_next` stays stable. Runtime choice is saved separately as
+`two_thumbs_english_layout` (`qwerty` / `dvorak`) and survives replacing a build.
+An installation without that new preference follows the build default, preserving
+the previous build-time arrangement when updating with the same build option.
+Space-swipe and delete-swipe defaults are now ON in both XML and runtime reads;
+explicit saved OFF values are preserved. No existing preferences are reset or
+settings hidden. Side-by-side Preview packaging and a signed APK are not delivered
 by this build option.
 
 ## Test
@@ -133,9 +142,9 @@ already compiled APK. Its two choices have separate caches under
 `build/preview/qwerty` and `build/preview/dvorak`, and outputs
 `dist/2thumbs-preview-qwerty-unsigned.apk` and
 `dist/2thumbs-preview-dvorak-unsigned.apk`. The ordinary command, package and
-output filenames remain unchanged. Once signed consistently, Preview choices
-replace one another, not the ordinary app; they are not two simultaneously
-selectable English maps.
+output filenames remain unchanged. Once signed consistently, Preview builds
+replace one another, not the ordinary app. Both English maps are selectable
+at runtime in either build; the build option only changes the unsaved default.
 No settings migration from the ordinary app is supplied.
 
 These APKs are still **unsigned**, not installable deliveries. This option
