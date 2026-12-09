@@ -80,7 +80,7 @@ Android labels and picker placement vary by phone/version. This page does not in
 - 2Thumbs layouts
 - QWERTY Split or Dvorak Split
 
-Both choices are in the same app. The choice is saved; EN returns to it after Russian or a reboot. QWERTY is the default in the normal build. These diagrams show QWERTY; Dvorak has different letter positions, but the same controls and gestures. Existing saved settings are kept.
+Both choices are in the same app. The choice is saved; EN returns to it after Russian or a reboot. QWERTY is the default in the normal build. These diagrams show QWERTY; Dvorak has different letter positions, but the same controls and gestures. The layouts menu offers only QWERTY Split, Dvorak Split and Russian Split; the stock language/layout menus are hidden. Existing saved settings are kept, so previously enabled stock layouts can still appear when cycling.
 
 A held control occupies its own half. Do not hold left NUM and try to start another left-side touch on EN/RU.
 
