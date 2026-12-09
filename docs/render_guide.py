@@ -48,7 +48,8 @@ def keys_for(mode):
             labels = []
             for spec in row:
                 key = ET.fromstring(f'<merge xmlns:latin="{NS}">{spec}</merge>')[0]
-                labels.append(key.get('{'+NS+'}keySpec', ' ').split('|')[0])
+                label = key.get('{'+NS+'}keySpec', ' ').split('|')[0]
+                labels.append('⚙' if label == '!icon/settings_key' else label)
             rows.append(labels)
         return rows
     raise ValueError(mode)
@@ -176,6 +177,10 @@ def render():
         + flow('Space held → tap RU → release', 'Space held → tap EN → release')
         + flow('Language selected + Space still held', 'Letters + EN/RU', 'Release Space → full alphabet')
         + flow('Alternative: quick NUM tap AND LIFT', 'Then tap EN / RU')
+        + '<p>Open keyboard settings: quickly tap and lift NUM, then tap the gear (⚙) beside EN/RU. '
+          'It opens this keyboard app’s settings, not Android’s keyboard list. '
+          'Alternatively, hold Space with the right thumb and tap the gear with the left. '
+          'The gear is on NUM; the temporary alphabet showing EN/RU after a held language switch is unchanged.</p>'
         + flow('Choose your English arrangement: open the 2Thumbs app', '2Thumbs layouts', 'QWERTY Split or Dvorak Split')
         + '<p>Both choices are in the same app. The choice is saved; EN returns to it after Russian or a reboot. '
           'QWERTY is the default in the normal build. These diagrams show QWERTY; Dvorak has different letter positions, '
