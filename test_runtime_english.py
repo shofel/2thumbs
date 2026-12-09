@@ -4,6 +4,7 @@ from pathlib import Path
 import os
 import subprocess
 import tempfile
+import tarfile
 import unittest
 import xml.etree.ElementTree as ET
 from english_letters import alphabet_rows
@@ -35,6 +36,7 @@ public class RuntimeEnglishHost {
    boolean expected=saved==null||saved;
    check(Settings.readSpaceSwipeEnabled(prefs(saved))==expected);
    check(Settings.readDeleteSwipeEnabled(prefs(saved))==expected);
+    check(Settings.readShowSpecialChars(prefs(saved))==(saved!=null&&saved));
   }
   for(boolean chooser:new boolean[]{false,true}){
    KeyboardId q=id("boo_next",false,chooser),d=id("boo_next",true,chooser);
@@ -44,7 +46,7 @@ public class RuntimeEnglishHost {
    check(id("boo_ru",false,chooser).equals(id("boo_ru",true,chooser)));
    check(id("qwerty",false,chooser).equals(id("qwerty",true,chooser)));
   }
-  System.out.println("PASS: native runtime swipe defaults preserve saved OFF/ON; English cache separates both arrangements and choosers without affecting Russian/stock.");
+  System.out.println("PASS: native swipe defaults ON and special-character hints default OFF; explicit saved OFF/ON preserved; English cache separates arrangements and choosers without affecting Russian/stock.");
  }
 }'''
 
@@ -66,6 +68,20 @@ class RuntimeEnglishTest(unittest.TestCase):
             for key in ('pref_space_swipe', 'pref_delete_swipe'):
                 item = next(e for e in root if e.get(A + 'key') == key)
                 self.assertEqual(item.get(A + 'defaultValue'), 'true')
+            hints = next(e for e in root if e.get(A + 'key') == 'pref_show_special_chars')
+            self.assertEqual(hints.get(A + 'defaultValue'), 'false')
+            # All other UI/managed defaults remain exactly the pinned upstream values.
+            with tarfile.open(ROOT / 'build/upstream.tar.gz') as archive:
+                members = [m for m in archive.getmembers()
+                           if m.name.endswith('/app/src/main/res/xml/' + name)]
+                self.assertEqual(len(members), 1)
+                original = ET.fromstring(archive.extractfile(members[0]).read())
+            defaults = lambda xml: {e.get(A + 'key'): e.get(A + 'defaultValue')
+                                    for e in xml if e.get(A + 'key')}
+            expected = defaults(original)
+            expected.update(pref_space_swipe='true', pref_delete_swipe='true',
+                            pref_show_special_chars='false')
+            self.assertEqual(defaults(root), expected)
 
     def test_native_cache_and_swipe_reads(self):
         sdk_root = os.environ.get('ANDROID_SDK_ROOT')

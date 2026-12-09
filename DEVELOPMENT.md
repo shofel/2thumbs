@@ -81,8 +81,9 @@ alternatives, not side-by-side apps. The existing native English subtype
 `two_thumbs_english_layout` (`qwerty` / `dvorak`) and survives replacing a build.
 An installation without that new preference follows the build default, preserving
 the previous build-time arrangement when updating with the same build option.
-Space-swipe and delete-swipe defaults are now ON in both XML and runtime reads;
-explicit saved OFF values are preserved. No existing preferences are reset;
+Space-swipe and delete-swipe defaults are ON; Show special characters defaults
+OFF in UI, managed schema and runtime reads. Explicit saved ON/OFF values are
+preserved. All other UI/managed defaults retain the pinned upstream values. No existing preferences are reset;
 only the stock language/layout menus are hidden. Side-by-side Preview packaging and a signed APK are not delivered
 by this build option.
 

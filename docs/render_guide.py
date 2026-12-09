@@ -220,6 +220,8 @@ def render():
                frame('③ Lift on ё to choose it', 'ru', language='ru', output='ё'))
         + flow('Touch е → swipe left → lift', 'е → ё', 'ь → ъ', 'ж → э', 'Shift first → Ё / Ъ / Э')
         + flow('Optional: wait 500 ms (half a second) → labels', 'A known swipe needs NO waiting')
+        + '<p>Show special characters is OFF by default in Preferences; a saved ON stays ON. '
+          'This setting controls ordinary secondary-character hints, not these split extra-character swipes or their fixed label-reveal timing.</p>'
         + flow('Stay in place + lift → е', 'Lift outside keyboard → cancel', 'SYM: - → — / _'),
         'ё inserted, then the ordinary Russian layout restored.'))
     parts.append('</ol><details><summary>Optional: move the cursor with a Space swipe</summary>'

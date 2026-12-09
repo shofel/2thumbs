@@ -214,6 +214,8 @@ A held control occupies its own half. Do not hold left NUM and try to start anot
 - Optional: wait 500 ms (half a second) → labels
 - A known swipe needs NO waiting
 
+Show special characters is OFF by default in Preferences; a saved ON stays ON. This setting controls ordinary secondary-character hints, not these split extra-character swipes or their fixed label-reveal timing.
+
 - Stay in place + lift → е
 - Lift outside keyboard → cancel
 - SYM: - → — / \_
