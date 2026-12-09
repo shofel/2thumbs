@@ -76,9 +76,15 @@ Android labels and picker placement vary by phone/version. This page does not in
 - Alternative: quick NUM tap AND LIFT
 - Then tap EN / RU
 
+- Choose your English arrangement: open the 2Thumbs app
+- 2Thumbs layouts
+- QWERTY Split or Dvorak Split
+
+Both choices are in the same app. The choice is saved; EN returns to it after Russian or a reboot. QWERTY is the default in the normal build. These diagrams show QWERTY; Dvorak has different letter positions, but the same controls and gestures. Existing saved settings are kept.
+
 A held control occupies its own half. Do not hold left NUM and try to start another left-side touch on EN/RU.
 
-**You should see:** the selected alphabet: QWERTY for EN, Russian for RU.
+**You should see:** the selected alphabet: your saved QWERTY or Dvorak arrangement for EN, Russian for RU.
 
 ## 2. Borrow numbers or symbols — no trip back
 
@@ -217,9 +223,9 @@ A held control occupies its own half. Do not hold left NUM and try to start anot
 <details>
 <summary>Optional: move the cursor with a Space swipe</summary>
 
-- Open 2Thumbs app → Preferences
-- Space swipe cursor move → ON
-- Default: OFF
+- Space swipe cursor move → ON by default
+- Open 2Thumbs app → Preferences to change it
+- Saved OFF stays OFF
 
 - One simple way
 - Touch Space and slide promptly
@@ -235,7 +241,11 @@ A held control occupies its own half. Do not hold left NUM and try to start anot
 - Gesture enabled + early horizontal slide
 - Cursor moves; no space is typed
 
-The active layouts do not contain arrow keys, Home/End, clipboard tools or a touchpad. Swipe behavior depends on settings and the destination app.
+- Delete swipe → ON by default
+- Touch Backspace and slide left promptly
+- Select text to delete; lift to delete it
+
+Both swipe defaults apply only when no value is saved. An explicitly saved OFF remains OFF. The active layouts do not contain arrow keys, Home/End, clipboard tools or a touchpad. Swipe behavior depends on settings and the destination app.
 
 </details>
 

@@ -31,7 +31,8 @@ class NextLayoutTest(unittest.TestCase):
     def test_only_standard_qwerty_template_is_distributed(self):
         self.assertFalse((ROOT/'saved').exists())
         self.assertFalse(hasattr(prepare, 'ROWS'))
-        self.assertIn('alphabet_rows()', (ROOT/'prepare.py').read_text())
+        self.assertIn('alphabet_rows(layout)', (ROOT/'prepare.py').read_text())
+        self.assertIn('apply_runtime_english(main)', (ROOT/'prepare.py').read_text())
 
     def test_next_is_exact_requested_six_key_order(self):
         c=cells()
@@ -106,14 +107,14 @@ class NextLayoutTest(unittest.TestCase):
         main=self.main_source();res=main/'res/xml'
         arrays=ET.parse(main/'res/values/donottranslate.xml').getroot()
         names=[e.text for e in arrays.iter('item')]
-        for value in ('qwerty','boo_next','QWERTY Split'):self.assertIn(value,names)
+        for value in ('qwerty','boo_next','English Split'):self.assertIn(value,names)
         self.assertNotIn('boo',names);self.assertNotIn('BOO',names)
         layouts=[e.text for e in arrays.find("string-array[@name='predefined_layouts']")]
         labels=[e.text for e in arrays.find("string-array[@name='predefined_layout_display_names']")]
         self.assertEqual(len(layouts),len(labels))
         self.assertEqual(layouts.count('qwerty'),1)
         self.assertEqual(labels[layouts.index('qwerty')],'QWERTY')
-        self.assertEqual(labels[layouts.index('boo_next')],'QWERTY Split')
+        self.assertEqual(labels[layouts.index('boo_next')],'English Split')
         settings=(main/'java/rkr/simplekeyboard/inputmethod/latin/settings/Settings.java').read_text()
         self.assertIn('prefs.getString(PREF_ENABLED_SUBTYPES, "en_US:boo_next")',settings)
         self.assertNotIn('en_US:boo"',settings)
@@ -141,9 +142,10 @@ class NextLayoutTest(unittest.TestCase):
         main=self.main_source()
         fragment=(main/'java/rkr/simplekeyboard/inputmethod/latin/settings/SettingsFragment.java').read_text()
         self.assertIn('BooLayouts.showPicker(getActivity())',fragment)
-        self.assertIn('Choose QWERTY Split or Russian Split',fragment)
+        self.assertIn('Choose QWERTY Split, Dvorak Split or Russian Split',fragment)
         selector=(main/'java/local/boo/keyboard/BooLayouts.java').read_text()
-        self.assertNotIn('qwerty',selector)
+        self.assertIn('PREF_ENGLISH_LAYOUT',selector)
+        self.assertNotIn('getSubtype("en_US", "qwerty"',selector)
         self.assertIn('manager.addSubtype(target)',selector)
         self.assertNotIn('reloadSubtypes',selector)
         self.assertNotIn('.clear()',selector)

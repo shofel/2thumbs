@@ -26,11 +26,12 @@ class BrandingTest(unittest.TestCase):
     def test_split_only_picker_and_unsigned_build_do_not_access_signing_keys(self):
         picker=(ROOT/'BooLayouts.java').read_text()
         self.assertIn('setTitle("2Thumbs layouts")',picker)
-        self.assertIn('new String[]{"QWERTY Split", "Russian Split"}',picker)
+        self.assertIn('new String[]{"QWERTY Split", "Dvorak Split", "Russian Split"}',picker)
         settings=(ROOT/'build/source/app/src/main/java/rkr/simplekeyboard/inputmethod/latin/settings/SettingsFragment.java').read_text()
         self.assertIn('setTitle("2Thumbs layouts")',settings)
         script=(ROOT/'build.sh').read_text()
-        self.assertIn('dist/2thumbs-unsigned.apk',script)
+        self.assertIn('ARTIFACT=2thumbs-unsigned.apk',script)
+        self.assertIn('"$ROOT/dist/$ARTIFACT"',script)
         for forbidden in ('keytool', 'apksigner', '--ks-pass', 'signing/'):
             self.assertNotIn(forbidden,script)
         self.assertIn('zipalign" -c -p 4',script)

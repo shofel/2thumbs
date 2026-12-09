@@ -176,8 +176,12 @@ def render():
         + flow('Space held → tap RU → release', 'Space held → tap EN → release')
         + flow('Language selected + Space still held', 'Letters + EN/RU', 'Release Space → full alphabet')
         + flow('Alternative: quick NUM tap AND LIFT', 'Then tap EN / RU')
+        + flow('Choose your English arrangement: open the 2Thumbs app', '2Thumbs layouts', 'QWERTY Split or Dvorak Split')
+        + '<p>Both choices are in the same app. The choice is saved; EN returns to it after Russian or a reboot. '
+          'QWERTY is the default in the normal build. These diagrams show QWERTY; Dvorak has different letter positions, '
+          'but the same controls and gestures. Existing saved settings are kept.</p>'
         + '<p class="muted">A held control occupies its own half. Do not hold left NUM and try to start another left-side touch on EN/RU.</p>',
-        'the selected alphabet: QWERTY for EN, Russian for RU.'))
+        'the selected alphabet: your saved QWERTY or Dvorak arrangement for EN, Russian for RU.'))
     parts.append(section('Borrow numbers or symbols — no trip back',
         frames(frame('① Hold NUM; tap 7 with the other thumb', 'num', held=((3, 3),), fingers=((0, 6),), active=((0, 6),), output='7'),
                frame('② Lift the 7 finger; release NUM', 'en', output='7 · back to letters'),
@@ -218,12 +222,14 @@ def render():
         + flow('Stay in place + lift → е', 'Lift outside keyboard → cancel', 'SYM: - → — / _'),
         'ё inserted, then the ordinary Russian layout restored.'))
     parts.append('</ol><details><summary>Optional: move the cursor with a Space swipe</summary>'
-                 + flow('Open 2Thumbs app → Preferences', 'Space swipe cursor move → ON', 'Default: OFF')
+                 + flow('Space swipe cursor move → ON by default', 'Open 2Thumbs app → Preferences to change it', 'Saved OFF stays OFF')
                  + flow('One simple way', 'Touch Space and slide promptly'))
     parts.append(frames(frame('Touch Space; start moving promptly', 'en', fingers=((3, 6),), motion='swipe', output='Try a short horizontal slide'),
                         frame('Slide left or right, then lift', 'en', fingers=((3, 5),), slide=((3, 6), (3, 5)), output='ab|cd → a|bcd')))
     parts.append(flow('Gesture enabled + early horizontal slide', 'Cursor moves; no space is typed')
-                 + '<p class="muted">The active layouts do not contain arrow keys, Home/End, clipboard tools or a touchpad. Swipe behavior depends on settings and the destination app.</p></details>')
+                 + flow('Delete swipe → ON by default', 'Touch Backspace and slide left promptly', 'Select text to delete; lift to delete it')
+                  + '<p class="muted">Both swipe defaults apply only when no value is saved. An explicitly saved OFF remains OFF. '
+                  'The active layouts do not contain arrow keys, Home/End, clipboard tools or a touchpad. Swipe behavior depends on settings and the destination app.</p></details>')
     parts.append('<section class="card info"><h2>Keep a way back</h2>'
                  + flow('Tap a text field', 'System keyboard-picker icon or switch-keyboard notification', 'Select your familiar keyboard')
                  + flow('Optional afterwards', 'Android Settings → On-screen keyboard', 'Disable/remove the trial')

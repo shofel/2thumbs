@@ -91,11 +91,12 @@ class LayoutBuildTest(unittest.TestCase):
                 text = (res/'xml'/name).read_text()
                 self.assertIn(alphabet_rows(layout), text)
                 self.assertIn('@xml/'+footer, text)
-            self.assertIn('<item>'+LAYOUT_NAMES[layout]+'</item>', (res/'values/donottranslate.xml').read_text())
+            self.assertIn('<item>English Split</item>', (res/'values/donottranslate.xml').read_text())
             settings = (main/'java/rkr/simplekeyboard/inputmethod/latin/settings/SettingsFragment.java').read_text()
-            self.assertIn('Choose '+LAYOUT_NAMES[layout]+' or Russian Split', settings)
+            self.assertIn('Choose QWERTY Split, Dvorak Split or Russian Split', settings)
             picker = (main/'java/local/boo/keyboard/BooLayouts.java').read_text()
-            expected = (ROOT/'BooLayouts.java').read_text().replace('QWERTY Split', LAYOUT_NAMES[layout])
+            expected = (ROOT/'BooLayouts.java').read_text().replace(
+                'DEFAULT_ENGLISH_LAYOUT = "qwerty"', f'DEFAULT_ENGLISH_LAYOUT = "{layout}"')
             self.assertEqual(without_generated_notices(picker), expected)
         q = BUILDS['qwerty']/'source/app/src/main/res/xml'
         d = BUILDS['dvorak']/'source/app/src/main/res/xml'
@@ -143,7 +144,7 @@ class LayoutBuildTest(unittest.TestCase):
                 path = root/name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text)
-            (root/'LayoutOptionsHostTest.java').write_text(HOST.replace('QWERTY Split', 'Dvorak Split'))
+            (root/'LayoutOptionsHostTest.java').write_text(HOST.replace('DEFAULT_DVORAK=false', 'DEFAULT_DVORAK=true'))
             subprocess.run(['javac', '--release', '11', '-d', temp,
                             *map(str, root.rglob('*.java')), str(source)], check=True)
             subprocess.run(['java', '-cp', temp, 'LayoutOptionsHostTest'], check=True)

@@ -17,7 +17,7 @@ class LanguageChooserTest(unittest.TestCase):
     def test_only_two_native_keys_replace_alphabet_cells(self):
         res = ROOT/'res/xml'
         num = ET.parse(res/'rows_boo_next_nav.xml').getroot().find('Row')
-        for layout in ('boo_next', 'boo_ru'):
+        for layout in ('boo_next', 'boo_qwerty', 'boo_dvorak', 'boo_ru'):
             original = ET.parse(res/f'rows_{layout}.xml').getroot()
             chooser = ET.parse(res/f'rows_{layout}_language.xml').getroot()
             for column, label in ((1, 'EN|0x-78'), (2, 'RU|0x-79')):
@@ -39,7 +39,7 @@ class LanguageChooserTest(unittest.TestCase):
     def test_original_num_geometry_including_optional_number_row(self):
         res = ROOT/'res/xml'
         num = ET.parse(res/'rows_boo_next_nav.xml').getroot().find('Row')
-        for layout in ('boo_next', 'boo_ru'):
+        for layout in ('boo_next', 'boo_qwerty', 'boo_dvorak', 'boo_ru'):
             alpha = ET.parse(res/f'rows_{layout}_language.xml').getroot().find('Row')
             self.assertEqual(alpha.attrib, num.attrib)
             def spans(row):
@@ -72,7 +72,8 @@ class LanguageChooserTest(unittest.TestCase):
         self.assertIn('new KeyboardId(keyboardLayoutSetElementId, mParams, chooser)', layouts)
         self.assertIn('&& keyboardLayoutSetElementId <= KeyboardId.ELEMENT_ALPHABET_SHIFT_LOCKED', layouts)
         self.assertIn('BooLayouts.isSplitLayout(mParams.mSubtype.getKeyboardLayoutSet())', layouts)
-        self.assertIn('R.xml.kbd_boo_ru_language : R.xml.kbd_boo_next_language', layouts)
+        self.assertIn('R.xml.kbd_boo_dvorak_language : R.xml.kbd_boo_qwerty_language', layouts)
+        self.assertIn('id.mBooLanguageChooser ? R.xml.kbd_boo_ru_language', layouts)
         self.assertIn('builder.load(keyboardXmlId, id);', layouts)
         switcher = (java/'KeyboardSwitcher.java').read_text()
         self.assertIn('mState.isBooLanguageChooserVisible()', switcher)

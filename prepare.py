@@ -35,6 +35,17 @@ def prepare(root, layout='qwerty', preview=False):
         '\n<include latin:keyboardLayout="@xml/row_boo4" />\n</merge>\n')
     apply_d(main)
     apply_next(main, layout)
+    from runtime_english import apply_runtime_english
+    apply_runtime_english(main)
+    # Defaults only: explicit saved values (including OFF) always win.
+    for name in ('prefs_screen_preferences.xml', 'app_restrictions.xml'):
+        preferences = res / 'xml' / name
+        text = preferences.read_text()
+        for key in ('space', 'delete'):
+            pattern = rf'(android:key="pref_{key}_swipe"[\s\S]*?android:defaultValue=")false(\")'
+            text, count = re.subn(pattern, r'\g<1>true\2', text)
+            assert count == 1, (name, key, count)
+        preferences.write_text(text)
     (res / 'values/2thumbs_build.xml').write_text(
         f'<resources><string name="two_thumbs_english_layout" translatable="false">{layout}</string></resources>\n')
     # Fresh installs start in the selected English Split; stock resources stay unchanged.
@@ -42,7 +53,12 @@ def prepare(root, layout='qwerty', preview=False):
     text = settings.read_text()
     old = 'prefs.getString(PREF_ENABLED_SUBTYPES, "")'
     assert text.count(old) == 1
-    settings.write_text(text.replace(old, 'prefs.getString(PREF_ENABLED_SUBTYPES, "en_US:boo_next")'))
+    text = text.replace(old, 'prefs.getString(PREF_ENABLED_SUBTYPES, "en_US:boo_next")')
+    for key in ('SPACE', 'DELETE'):
+        old = f'prefs.getBoolean(PREF_{key}_SWIPE, false)'
+        assert text.count(old) == 1
+        text = text.replace(old, f'prefs.getBoolean(PREF_{key}_SWIPE, true)')
+    settings.write_text(text)
     manifest = main / 'AndroidManifest.xml'
     text = manifest.read_text().replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.boo.keyboard" android:versionCode="44" android:versionName="6.7-2thumbs.44">\n    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />')
     text = text.replace('<application', '<application', 1).replace('</application>', '<activity android:name=".LayoutTestActivity" android:exported="true" android:permission="android.permission.DUMP" android:label="2Thumbs typing test" android:theme="@android:style/Theme.Material.Light.NoActionBar" />\n    </application>')
@@ -51,9 +67,9 @@ def prepare(root, layout='qwerty', preview=False):
     test.parent.mkdir(parents=True, exist_ok=True)
     test.write_text(Path(__file__).with_name('LayoutTestActivity.java').read_text())
     picker = Path(__file__).with_name('BooLayouts.java').read_text()
-    assert picker.count('"QWERTY Split"') == 1
-    test.with_name('BooLayouts.java').write_text(
-        picker.replace('"QWERTY Split"', f'"{LAYOUT_NAMES[layout]}"'))
+    assert picker.count('DEFAULT_ENGLISH_LAYOUT = "qwerty"') == 1
+    test.with_name('BooLayouts.java').write_text(picker.replace(
+        'DEFAULT_ENGLISH_LAYOUT = "qwerty"', f'DEFAULT_ENGLISH_LAYOUT = "{layout}"'))
     test.with_name('BooBootLanguage.java').write_text(Path(__file__).with_name('BooBootLanguage.java').read_text())
     manager = main / 'java/rkr/simplekeyboard/inputmethod/latin/RichInputMethodManager.java'
     text = manager.read_text()
@@ -75,13 +91,13 @@ def prepare(root, layout='qwerty', preview=False):
     text = text.replace(anchor, anchor + '''
         final Preference booLayouts = new Preference(getActivity());
         booLayouts.setTitle("2Thumbs layouts");
-        booLayouts.setSummary("Choose QWERTY Split or Russian Split");
+        booLayouts.setSummary("Choose QWERTY Split, Dvorak Split or Russian Split");
         booLayouts.setOrder(-1);
         booLayouts.setOnPreferenceClickListener(preference -> {
             local.boo.keyboard.BooLayouts.showPicker(getActivity());
             return true;
         });
-        preferenceScreen.addPreference(booLayouts);'''.replace('QWERTY Split', LAYOUT_NAMES[layout]))
+        preferenceScreen.addPreference(booLayouts);''')
     fragment.write_text(text)
     if preview:
         from preview_identity import apply_preview_identity
