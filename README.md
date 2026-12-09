@@ -76,6 +76,8 @@ Android labels and picker placement vary by phone/version. This page does not in
 - Alternative: quick NUM tap AND LIFT
 - Then tap EN / RU
 
+Open keyboard settings: quickly tap and lift NUM, then tap the gear (⚙) beside EN/RU. It opens this keyboard app’s settings, not Android’s keyboard list. Alternatively, hold Space with the right thumb and tap the gear with the left. The gear is on NUM; the temporary alphabet showing EN/RU after a held language switch is unchanged.
+
 - Choose your English arrangement: open the 2Thumbs app
 - 2Thumbs layouts
 - QWERTY Split or Dvorak Split

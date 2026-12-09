@@ -63,7 +63,11 @@ for Android-restored old stock screens expose only the split picker. Existing sa
 lists and stock resources are retained, not migrated or deleted; previously enabled
 stock layouts may still be reached by the existing cycling mechanism. The picker
 itself offers only the three split choices. Controls, symbols, numbers and
-extra-character behavior stay shared. `--layout` now selects only the initial
+extra-character behavior stay shared. NUM has a gear key beside EN/RU that uses
+native `CODE_SETTINGS` to hide the keyboard and open this app's own settings
+(including Preview's own settings). It replaces one spacer, not a language or digit
+key. Quick-tap and lift NUM, then tap the gear; holding Space also exposes it.
+`--layout` now selects only the initial
 English default when no runtime choice is saved.
 The Dvorak rows are the existing public layout from
 [before the QWERTY change](https://github.com/shofel/2thumbs/blob/33c4f2ebc0c5fb7fdece4aa1cd69c4faac183009/dvorak_letters.py#L5),

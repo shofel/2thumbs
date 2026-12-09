@@ -12,13 +12,16 @@ TOUCHPAD_CODE = -114
 
 
 def nav_next_rows():
-    """NUM: fixed digits, peripheral punctuation, explicit languages on the left."""
+    """NUM: fixed digits; language and keyboard-settings keys on the left."""
     empty = element('Spacer', keyWidth=f'{UNIT:g}%p')
     def language(label, code):
         return element('Key', keySpec=f'{label}|0x{code:x}', keyActionFlags='noKeyPreview',
                        backgroundType='functional', keyLabelFlags='preserveCase')
+    # Do not inherit settingsKeyStyle: its altCodeWhileTyping would insert Space.
+    settings = element('Key', keySpec='!icon/settings_key|!code/key_settings',
+                       keyActionFlags='noKeyPreview', backgroundType='functional')
     return [
-        [empty, language('EN', -120), language('RU', -121), empty, empty,
+        [empty, language('EN', -120), language('RU', -121), settings, empty,
          *[char_key(c) for c in '-789:']],
         [empty]*5 + [char_key(c) for c in '/456.'],
         [empty]*5 + [char_key(c) for c in '0123,'],

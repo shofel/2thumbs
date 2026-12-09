@@ -30,10 +30,11 @@ class NavLayoutTest(unittest.TestCase):
         self.assertEqual(sorted(specs),sorted('0123456789-,:./'))
         self.assertEqual(len(specs),len(set(specs)))
 
-    def test_left_half_has_only_explicit_language_keys(self):
+    def test_left_half_has_only_language_and_settings_keys(self):
         r=rows()
         self.assertEqual([k.get(L+'keySpec') for k in r[0][:5]],
-                         [None,'EN|0x-78','RU|0x-79',None,None])
+                         [None,'EN|0x-78','RU|0x-79',
+                          '!icon/settings_key|!code/key_settings',None])
         self.assertTrue(all(k.tag=='Spacer' for row in r[1:] for k in row[:5]))
         self.assertNotIn(f'0x{saved.CODES["ESCAPE"]:x}',str(candidate.nav_next_rows()))
         for row in r:
