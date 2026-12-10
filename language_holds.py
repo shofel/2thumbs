@@ -111,6 +111,27 @@ def apply_language_holds(java):
         } finally {
             mBooSelectingLanguage = false;
         }''')
+    patch(ime, '    public void onEvent(final Event event) {', '''    public void onEvent(final Event event) {
+        if (event.mKeyCode == local.boo.keyboard.latin.common.BooKeys.ENGLISH_LAYOUT) {
+            toggleBooEnglishLayout();
+            return;
+        }''')
+    patch(ime, '    private boolean mBooSelectingLanguage;', '''    private void toggleBooEnglishLayout() {
+        final String current = mRichImm.getCurrentSubtype().getKeyboardLayoutSet();
+        if (!local.boo.keyboard.BooLayouts.isSplitLayout(current)) return;
+        final android.view.inputmethod.InputConnection ic = getCurrentInputConnection();
+        if (ic != null) ic.finishComposingText();
+        // Exactly the explicit EN selection's contact-preserving reload path.
+        mBooSelectingLanguage = true;
+        try {
+            local.boo.keyboard.BooLayouts.selectEnglish(this,
+                    local.boo.keyboard.BooLayouts.isDvorak(this) ? "qwerty" : "dvorak");
+        } finally {
+            mBooSelectingLanguage = false;
+        }
+    }
+
+    private boolean mBooSelectingLanguage;''')
     patch(ime, '''            mKeyboardSwitcher.loadKeyboard(getCurrentInputEditorInfo(), mSettings.getCurrent(),
                     getCurrentAutoCapsState(), getCurrentRecapitalizeState());''',
           '''            mKeyboardSwitcher.loadKeyboard(getCurrentInputEditorInfo(), mSettings.getCurrent(),

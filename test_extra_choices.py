@@ -300,7 +300,9 @@ class ExtraChoicesTest(unittest.TestCase):
         original=method(base,'protected void onDrawKeyTopVisuals(')
         block=original[original.index('        final int keyWidth ='):original.index('        // Draw hint label.')]
         block=block.replace('final String label = key.getLabel();',
-                            'final String label = new String(Character.toChars(code));')
+                            'final String label = booExtraText(code);')
+        block=block.replace('if (key.needsAutoXScale()) {',
+                            'if (key.needsAutoXScale() || code == -123) {')
         self.assertIn(block,method(base,'protected void drawBooExtraLabel('))
         labels=(ROOT/'BooSymbolLabels.java').read_text()
         self.assertIn('align(key, key.getCode(), key.getLabel(), canvas, params);',labels)

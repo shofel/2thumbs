@@ -45,7 +45,8 @@ def apply_russian(main):
     patch(keys,'    private BooKeys() {}',
           f'    public static final int LANGUAGE = {LANGUAGE_CODE};\n'
           '    public static final int ENGLISH = -120;\n'
-          '    public static final int RUSSIAN = -121;\n    private BooKeys() {}')
+          '    public static final int RUSSIAN = -121;\n'
+          '    public static final int ENGLISH_LAYOUT = -123;\n    private BooKeys() {}')
     ime=java/'latin/LatinIME.java'
     patch(ime,'    public void onEvent(final Event event) {',
           '''    public void onEvent(final Event event) {
