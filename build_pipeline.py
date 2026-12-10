@@ -69,10 +69,12 @@ def run(*args):
     subprocess.run([str(arg) for arg in args], check=True)
 
 
-def build(root, sdk, clean=False, layout='qwerty', preview=False):
+def build(root, sdk, clean=False, layout='qwerty', preview=False, release=False):
     validate_layout(layout)
+    assert not (preview and release), 'Choose one variant: --preview or --release'
     upstream = root / 'build/upstream.tar.gz'
     b = ((root / 'build/preview' / layout) if preview else
+         (root / 'build/release' / layout) if release else
          (root / 'build' if layout == 'qwerty' else root / 'build/dvorak'))
     b.mkdir(parents=True, exist_ok=True)
     cache_dir = b / 'stage-cache'
@@ -96,7 +98,8 @@ def build(root, sdk, clean=False, layout='qwerty', preview=False):
         with tempfile.TemporaryDirectory(prefix='python-cache-', dir=b) as prefix:
             run(sys.executable, '-B', '-X', 'pycache_prefix=' + prefix,
                 root / 'prepare.py', source, '--layout', layout,
-                *(['--preview'] if preview else []))
+                *(['--preview'] if preview else []),
+                *(['--release'] if release else []))
 
     cache.run('prepare', driver + overlays + [upstream, root / 'LICENSE', root / 'NOTICE',
               Path(sys.executable).resolve()], [source], prepare)
@@ -162,7 +165,8 @@ if __name__ == '__main__':
     parser.add_argument('--clean', action='store_true')
     parser.add_argument('--layout', choices=LAYOUTS, default='qwerty')
     parser.add_argument('--preview', action='store_true')
+    parser.add_argument('--release', action='store_true')
     args = parser.parse_args()
     build(Path(__file__).resolve().parent, Path(os.environ['ANDROID_SDK_ROOT']),
-          args.clean, args.layout, args.preview)
+          args.clean, args.layout, args.preview, args.release)
     print(f'  pipeline total: {time.monotonic() - started:.2f}s', flush=True)

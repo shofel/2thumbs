@@ -200,9 +200,29 @@ uses `local.boo.keyboard.preview`. A differently signed build cannot
 update an existing install of that package. Do not uninstall your only working
 keyboard to bypass this: keep another enabled input method and preserve any
 settings you need. There is no promised migration from previous private builds.
-A future signed release will document its signer fingerprint, source tag,
-checksum, installation/revert instructions and supported update channels.
+The signed 2thumbs release documents its signer fingerprint, source commit and
+checksums, installation/revert instructions and update behavior in
+[docs/friend-setup.html](docs/friend-setup.html) and the subsection below.
 F-Droid inclusion has not been applied for or promised.
+
+### Signed 2thumbs release identity
+
+`bash build.sh --release` builds the friend-release identity: package
+`com.twothumbs`, application label `2thumbs`, versionName `6.7-2thumbs.45`
+(versionCode 45), still VIBRATE-only with no INTERNET, in both layout defaults —
+`dist/2thumbs-release-qwerty-unsigned.apk` and
+`dist/2thumbs-release-dvorak-unsigned.apk`, built in the disposable
+`build/release/` tree. The repository itself never signs: signing happens
+outside Git with a private keystore, and signed copies stay out of this
+repository. Recipient-facing installation, revert and known-limitation notes,
+including the signer certificate SHA-256 fingerprint, live in
+[docs/friend-setup.html](docs/friend-setup.html); each distributed copy travels
+with its checksum and the source commit it was built from. There is no supported
+update channel, and a copy signed with a different key cannot update an
+installed one. The release installs side-by-side with `local.boo.keyboard` and
+the Preview package without replacing them. Host-side checks (build identity,
+signature, APK contents) are automated; behavior on real devices has not been
+verified.
 
 ## Privacy and security
 

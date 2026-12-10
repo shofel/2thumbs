@@ -3,15 +3,17 @@
 # Builds an UNSIGNED developer artifact. Never reads or creates a signing key.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-usage() { echo 'Usage: build.sh [--clean] [--layout qwerty|dvorak] [--preview] — unsigned only; no signing or installation.'; }
+usage() { echo 'Usage: build.sh [--clean] [--layout qwerty|dvorak] [--preview] [--release] — unsigned only; no signing or installation.'; }
 LAYOUT=qwerty
 LAYOUT_SET=false
 CLEAN=false
 PREVIEW=false
+RELEASE=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --clean) [[ "$CLEAN" == false ]] || { usage >&2; exit 2; }; CLEAN=true; shift ;;
     --preview) [[ "$PREVIEW" == false ]] || { usage >&2; exit 2; }; PREVIEW=true; shift ;;
+    --release) [[ "$RELEASE" == false ]] || { usage >&2; exit 2; }; RELEASE=true; shift ;;
     --layout)
       [[ $# -ge 2 && "$LAYOUT_SET" == false ]] || { usage >&2; exit 2; }
       case "$2" in qwerty|dvorak) LAYOUT="$2" ;; *) usage >&2; exit 2 ;; esac
@@ -20,6 +22,7 @@ while [[ $# -gt 0 ]]; do
     *) usage >&2; exit 2 ;;
   esac
 done
+if [[ "$PREVIEW" == true && "$RELEASE" == true ]]; then usage >&2; exit 2; fi
 ARGS=(--layout "$LAYOUT")
 [[ "$CLEAN" == false ]] || ARGS+=(--clean)
 ARTIFACT=2thumbs-unsigned.apk
@@ -32,6 +35,11 @@ if [[ "$PREVIEW" == true ]]; then
   ARGS+=(--preview)
   ARTIFACT="2thumbs-preview-$LAYOUT-unsigned.apk"
   VARIANT_BUILD="$ROOT/build/preview/$LAYOUT"
+fi
+if [[ "$RELEASE" == true ]]; then
+  ARGS+=(--release)
+  ARTIFACT="2thumbs-release-$LAYOUT-unsigned.apk"
+  VARIANT_BUILD="$ROOT/build/release/$LAYOUT"
 fi
 # Fail before SDK access/downloads if the user-facing explanation is stale.
 python3 -B "$ROOT/docs/render_guide.py" --check
