@@ -10,8 +10,9 @@ from english_letters import alphabet_rows, LAYOUTS, LAYOUT_NAMES, validate_layou
 from license_notices import snapshot, annotate_changes
 
 
-def prepare(root, layout='qwerty', preview=False):
+def prepare(root, layout='qwerty', preview=False, release=False):
     validate_layout(layout)  # Reject bad options before touching the extracted source.
+    assert not (preview and release), 'Choose one variant: --preview or --release'
     original = snapshot(root)
     main = root / 'app/src/main'
     assert 'versionName "6.7"' in (root / 'app/build.gradle').read_text()
@@ -111,11 +112,17 @@ def prepare(root, layout='qwerty', preview=False):
         from preview_identity import apply_preview_identity
         apply_preview_identity(root)
     annotate_changes(root, original)
+    if release:
+        # After annotate_changes so the inserted contributor markers are
+        # brand-normalized to the release identity too.
+        from release_identity import apply_release_identity
+        apply_release_identity(root)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('--layout', choices=LAYOUTS, default='qwerty')
     parser.add_argument('--preview', action='store_true')
+    parser.add_argument('--release', action='store_true')
     args = parser.parse_args()
-    prepare(args.source, args.layout, args.preview)
+    prepare(args.source, args.layout, args.preview, args.release)
