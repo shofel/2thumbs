@@ -32,12 +32,14 @@ def apply_extra_choices(java):
     private void beginBooExtras(final Key key) {
         clearBooExtras();
         mBooThumbOwner = isBooPanel();
-        if (!mBooThumbOwner || key == null || key.getCode() <= Constants.CODE_SPACE
+        final boolean english = key != null && key.getCode() == -120;
+        if (!mBooThumbOwner || key == null || (!english && key.getCode() <= Constants.CODE_SPACE)
                 || key.getMoreKeys() == null || isBooLayerPointer()) return;
         final local.boo.keyboard.keyboard.internal.MoreKeySpec[] more = key.getMoreKeys();
         final int[] codes = new int[more.length];
         for (int i=0; i<more.length; i++) {
-            if (more[i].mCode <= Constants.CODE_SPACE || more[i].mOutputText != null) return;
+            if (more[i].mOutputText != null || (english ? more[i].mCode != -123
+                    : more[i].mCode <= Constants.CODE_SPACE)) return;
             codes[i] = more[i].mCode;
         }
         final java.util.ArrayList<local.boo.keyboard.keyboard.internal.BooExtraChoices.Cell> cells =
@@ -45,7 +47,9 @@ def apply_extra_choices(java):
         final java.util.ArrayList<local.boo.keyboard.keyboard.internal.BooExtraChoices.Cell> cancelCells =
                 new java.util.ArrayList<>();
         for (Key cell : mKeyboard.getSortedKeys()) {
-            if (!cell.isSpacer() && cell.getCode() > Constants.CODE_SPACE) cells.add(booCell(cell));
+            // EN borrows only RU's adjacent cell, never a blank/settings/footer.
+            if (!cell.isSpacer() && (english ? cell.getCode() == -121
+                    : cell.getCode() > Constants.CODE_SPACE)) cells.add(booCell(cell));
             // Capture visual rectangles, never expanded native hitboxes. Only the
             // center split spacer is a gap; ordinary blank slots still cancel.
             final boolean splitGap = cell.isSpacer()
@@ -184,9 +188,18 @@ def apply_extra_choices(java):
     label_end = base_source.index('        // Draw hint label.', label_start)
     label_body = base_source[label_start:label_end].replace(
             'final String label = key.getLabel();',
-            'final String label = new String(Character.toChars(code));')
+            'final String label = booExtraText(code);').replace(
+                'if (key.needsAutoXScale()) {',
+                'if (key.needsAutoXScale() || code == -123) {')
     anchor = '    protected void onDrawKeyTopVisuals(final Key key,final Canvas canvas,'
-    patch(base_view, anchor, '''    protected void drawBooExtraLabel(final Key key, final int code,
+    patch(base_view, anchor, '''    protected String booExtraText(final int code) {
+        if (code == -120) return "EN";
+        if (code == -123) return local.boo.keyboard.BooLayouts.isDvorak(getContext())
+                ? "QWERTY" : "Dvorak";
+        return new String(Character.toChars(code));
+    }
+
+    protected void drawBooExtraLabel(final Key key, final int code,
             final Canvas canvas, final Paint paint, final KeyDrawParams params) {
 ''' + label_body + '''    }
 
@@ -198,7 +211,7 @@ def apply_extra_choices(java):
     @Override public void onBooExtraKeyPressed(final Key key, final int code) {
         key.onPressed();
         invalidateKey(key);
-        if (!key.noKeyPreview()) showKeyPreview(key, new String(Character.toChars(code)));
+        if (!key.noKeyPreview()) showKeyPreview(key, booExtraText(code));
     }
     private void showKeyPreview(final Key key) { showKeyPreview(key, null); }
     private void showKeyPreview(final Key key, final String booLabel) {''')
@@ -252,7 +265,7 @@ def apply_extra_choices(java):
                 final int savedCanvas = canvas.save();
                 try {
                     mBooSymbolLabels.align(getKeyboard(), key, extra[0],
-                            new String(Character.toChars(extra[0])), canvas, params);
+                            booExtraText(extra[0]), canvas, params);
                     drawBooExtraLabel(key, extra[0], canvas, paint, params);
                 } finally { canvas.restoreToCount(savedCanvas); }
                 if (extra[1] != 0) {

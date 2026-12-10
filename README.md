@@ -78,7 +78,13 @@ Android labels and picker placement vary by phone/version. This page does not in
 
 Open keyboard settings: quickly tap and lift NUM, then tap the gear (⚙) beside EN/RU. It opens this keyboard app’s settings, not Android’s keyboard list. Alternatively, hold Space with the right thumb and tap the gear with the left. The gear is on NUM; the temporary alphabet showing EN/RU after a held language switch is unchanged.
 
-- Choose your English arrangement: open the 2Thumbs app
+- Quick NUM tap AND LIFT, or hold right Space
+- Touch EN → slide right onto the RU cell → lift
+- QWERTY ↔ Dvorak; saved
+
+A normal tap on EN still selects your saved English arrangement. To toggle it, slide from EN onto the adjacent RU cell and lift; this chooses the extra action, not Russian. The gesture works immediately. After 500 ms, the RU cell shows the target name (Dvorak or QWERTY). Slide back to EN for ordinary English selection, or lift outside the keyboard to cancel. The same gesture works on the temporary EN/RU alphabet while Space remains held; release Space afterwards.
+
+- Alternatively: open the 2Thumbs app
 - 2Thumbs layouts
 - QWERTY Split or Dvorak Split
 

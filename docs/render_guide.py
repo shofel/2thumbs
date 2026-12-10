@@ -181,7 +181,12 @@ def render():
           'It opens this keyboard app’s settings, not Android’s keyboard list. '
           'Alternatively, hold Space with the right thumb and tap the gear with the left. '
           'The gear is on NUM; the temporary alphabet showing EN/RU after a held language switch is unchanged.</p>'
-        + flow('Choose your English arrangement: open the 2Thumbs app', '2Thumbs layouts', 'QWERTY Split or Dvorak Split')
+        + flow('Quick NUM tap AND LIFT, or hold right Space', 'Touch EN → slide right onto the RU cell → lift', 'QWERTY ↔ Dvorak; saved')
+        + '<p>A normal tap on EN still selects your saved English arrangement. To toggle it, slide from EN onto the adjacent RU cell and lift; '
+          'this chooses the extra action, not Russian. The gesture works immediately. After 500 ms, the RU cell shows the target name '
+          '(Dvorak or QWERTY). Slide back to EN for ordinary English selection, or lift outside the keyboard to cancel. '
+          'The same gesture works on the temporary EN/RU alphabet while Space remains held; release Space afterwards.</p>'
+        + flow('Alternatively: open the 2Thumbs app', '2Thumbs layouts', 'QWERTY Split or Dvorak Split')
         + '<p>Both choices are in the same app. The choice is saved; EN returns to it after Russian or a reboot. '
           'QWERTY is the default in the normal build. These diagrams show QWERTY; Dvorak has different letter positions, '
           'but the same controls and gestures. The layouts menu offers only QWERTY Split, Dvorak Split and Russian Split; '

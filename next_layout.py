@@ -16,7 +16,8 @@ def nav_next_rows():
     empty = element('Spacer', keyWidth=f'{UNIT:g}%p')
     def language(label, code):
         return element('Key', keySpec=f'{label}|0x{code:x}', keyActionFlags='noKeyPreview',
-                       backgroundType='functional', keyLabelFlags='preserveCase')
+                       backgroundType='functional', keyLabelFlags='preserveCase',
+                       **({'moreKeys': 'Q/D|0x-7b'} if label == 'EN' else {}))
     # Do not inherit settingsKeyStyle: its altCodeWhileTyping would insert Space.
     settings = element('Key', keySpec='!icon/settings_key|!code/key_settings',
                        keyActionFlags='noKeyPreview', backgroundType='functional')
