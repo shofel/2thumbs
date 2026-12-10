@@ -154,7 +154,13 @@ class BuiltReleaseTest(unittest.TestCase):
             self.assertEqual(normal.get('package'), 'local.boo.keyboard')
             self.assertEqual(normal.get(A+'versionName'), '6.7-2thumbs.44')
             for path in (original/'res/xml').glob('*boo*.xml'):
-                self.assertEqual((main/'res/xml'/path.name).read_bytes(), path.read_bytes(), path.name)
+                released = (main/'res/xml'/path.name).read_text()
+                original_text = path.read_text()
+                if '2Thumbs' in original_text:
+                    # Branding comments are normalized; geometry must not move.
+                    self.assertEqual(released, original_text.replace('2Thumbs', '2thumbs'), path.name)
+                else:
+                    self.assertEqual((main/'res/xml'/path.name).read_bytes(), path.read_bytes(), path.name)
 
     def test_compiled_apks_resource_labels_and_release_metadata(self):
         apks = [ROOT/'dist'/f'2thumbs-release-{layout}-unsigned.apk' for layout in ('qwerty', 'dvorak')]
