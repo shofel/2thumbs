@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2Thumbs — план 6.8: «67%» и текстовые смайлы</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✅</text></svg>">
+<style>
+:root{font-family:system-ui,sans-serif;color:#203047;background:#f3f6fa;line-height:1.5}
+body{margin:0}main{max-width:900px;margin:auto;padding:30px 20px 50px}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.15}h2{font-size:20px}p{margin:.5rem 0}
+.card,ol.steps>li{background:white;border:1px solid #d8e0eb;border-radius:12px;padding:18px;margin:14px 0}
+.pass{border-left:5px solid #218454}.pending{border-left:5px solid #b37c12}.info{border-left:5px solid #5269a1}.fail{border-left:5px solid #b3261e}
+ol.steps{list-style:none;counter-reset:steps;padding:0}ol.steps>li{counter-increment:steps}
+ol.steps>li h2:before{content:counter(steps) ". ";color:#5269a1}ol.steps>li h2{margin:0 0 8px}
+.see{color:#315b42;margin-top:10px}
+a{color:#175b9f}code{overflow-wrap:anywhere}small,.muted{color:#58677a}strong{font-weight:650}
+.decision{font-size:19px;font-weight:650}
+details{margin-top:24px}summary{cursor:pointer}footer{margin-top:24px;font-size:14px}
+/* optional components */
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;margin-right:6px;vertical-align:2px}
+.t-pass{background:#e3f3ea;color:#1b6b44}.t-pending{background:#f8eed8;color:#8a5f0d}.t-info{background:#e6ebf6;color:#3d5288}.t-fail{background:#f8e1df;color:#8f1e18}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.grid .card{margin:0}
+.flow{background:white;border:1px solid #d8e0eb;border-radius:12px;padding:16px 18px;overflow-x:auto}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.node{padding:5px 11px;border-radius:8px;border:1.5px solid #d8e0eb;background:#f8fafc;font-size:14px;white-space:nowrap}
+.node.pass{border-color:#218454}.node.pending{border-color:#b37c12}.node.info{border-color:#8399d8}.node.fail{border-color:#e06a60}
+.arr{color:#8a96a8}
+/* dark theme: follows the system/browser setting */
+@media (prefers-color-scheme:dark){
+:root{color-scheme:dark;color:#dde4ee;background:#12161c}
+.card,ol.steps>li,.flow{background:#1b2129;border-color:#2f3946}
+.pass{border-left-color:#3fb27a}.pending{border-left-color:#d9a43c}.info{border-left-color:#8399d8}.fail{border-left-color:#e06a60}
+ol.steps>li h2:before{color:#8399d8}
+.see{color:#8fd3a9}
+a{color:#82b8ef}small,.muted{color:#9ba7b6}
+.t-pass{background:#173627;color:#8fe0b3}.t-pending{background:#3a2c10;color:#f0c675}.t-info{background:#222b45;color:#adbbec}.t-fail{background:#421f1c;color:#f3a7a0}
+.node{background:#212833;border-color:#2f3946}
+.node.pass{border-color:#3fb27a}.node.pending{border-color:#d9a43c}.node.info{border-color:#8399d8}.node.fail{border-color:#e06a60}
+.arr{color:#7d8898}
+}
+</style></head><body><main>
+
+<header><p class="muted">План · клавиатура 2Thumbs · следующая версия</p>
+<h1>«67%» и смайлы «:)» без прыжков по панелям. Скажи «делай» — сделаю.</h1></header>
+
+<section class="card pass"><strong>Что я проверил в текущей сборке 6.7</strong>
+ <p>Цифры живут на панели «NUM»: 7 8 9 — в верхнем ряду (рядом с EN/RU и настройками), 4 5 6 — в среднем, 0 1 2 3 и запятая — в нижнем. Левая половина среднего и нижнего рядов пустая — 10 свободных мест, из них 5 в нижнем. Знак «%» лежит на другой панели, символьной (ряд <code>+ - * = %</code>); скобка «)» — тоже только там. Двоеточие «:» на панели NUM есть. Поэтому сегодня «67%» — 6 касаний, из них 3 переключения панели, а «:)» — 5 касаний и те же 3 переключения (счёт с возвратом к буквам).</p></section>
+
+<section class="card pending"><strong>Твой шаг — взгляд на состав, минута.</strong>
+ <p>Я ничего не меняю, пока не скажешь «делай». Глянь предложения ниже: состав смайлов и набор символов — дело одной строки в раскладке. Допущение: «;/» я прочитал как подмины «;)» — если имелось в виду другое, поправь меня.</p></section>
+
+<div class="grid">
+ <section class="card info"><span class="tag t-info">идея 1</span><strong>Процент рядом с цифрами</strong>
+  <p>В пустые места нижнего ряда панели «NUM» (левая половина) поставить <code>%</code>. Тогда «67%» — открыть NUM, тапнуть 6, 7, «%»: <strong>5 касаний вместо 6, переключений 2 вместо 3</strong> (счёт с возвратом к буквам). Long-press на цифрах отклонил: спрятано, без подсказки не находится.</p></section>
+ <section class="card info"><span class="tag t-info">идея 2</span><strong>Текстовые смайлы одним тапом</strong>
+  <p>Туда же, в соседние пустые места: три готовых смайла <code>:)</code> <code>:D</code> <code>;)</code> — один тап каждый, «:)» станет 3 касания вместо 5. Эмодзи-панель отклонил: это большая переделка и не те смайлы, что ты просил.</p></section>
+</div>
+
+<div class="flow" style="margin-top:14px">
+ <p class="muted" style="margin:0 0 8px">Как станет набираться «67%» (панель «NUM»)</p>
+ <div class="row"><span class="node info">NUM</span><span class="arr">→</span><span class="node">6</span><span class="arr">→</span><span class="node">7</span><span class="arr">→</span><span class="node pass">%</span><span class="arr">·</span><span class="node pass">:)</span><span class="arr">·</span><span class="node pass">:D</span><span class="arr">·</span><span class="node pass">;)</span></div>
+</div>
+
+<section class="card"><strong>Что дальше после 6.8 (без обещаний)</strong>
+ <p>Смайлы long-press на «:» панели NUM; расширение набора («:(», «:/»); прыжок в цифры удержанием — в системе уже есть моментальные слои, проверю, подходит ли. Каждая идея идёт в список <a href="ROADMAP.md">ROADMAP.md</a>, реализация — отдельным PR.</p></section>
+
+<section class="card"><strong>Как это будет сделано</strong>
+ <p>Обе идеи — одна строка в генераторе раскладки (<code>next_layout.py</code>, функция <code>nav_next_rows()</code>, панель «NUM») плюс тесты и обновление объяснялки в том же PR — так требует <a href="CONTRIBUTING.md">CONTRIBUTING</a>. Обе записаны в ROADMAP.md. Дат не называю: версия выйдет, когда скажешь «делай» и PR пройдёт проверки.</p></section>
+
+<p class="decision">Ответь: «делай» — или поменяй состав (какие смайлы, что ещё положить в нижний ряд).</p>
+
+<details><summary>Доказательства и границы</summary>
+ <p>Раскладка панели «NUM»: <code>next_layout.py</code>, функция <code>nav_next_rows()</code> — нижний ряд: 5 пустых мест слева, затем <code>0 1 2 3 ,</code>; 4 5 6 — в среднем ряду, 7 8 9 — в верхнем. Установленная сборка собирается в <code>prepare.py</code> как <code>apply_d</code> + <code>apply_next('qwerty')</code>, поэтому панели берутся из <code>next_layout.py</code>, а не из <code>d_layout.py</code>. Знак «%»: <code>semantic_symbols.py</code>, константа <code>LEFT = ('+-*=%', …)</code>. Посчитанные касания — из кода раскладки, на живом телефоне этот план пока не проверялся. Что это НЕ доказывает: как изменения лягут на уже установленный на телефоне APK 6.7-2thumbs.45 — проверка будет в 6.8 после установки.</p></details>
+<footer>Пока не ответишь — ничего не меняю: на телефоне остаётся 6.7-2thumbs.45 (собран с чистого main), ничего не реализовано.</footer>
+</main></body></html>
