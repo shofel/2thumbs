@@ -71,10 +71,12 @@ class ThumbLayoutTest(unittest.TestCase):
         res=Path(__file__).parent/'build/source/app/src/main/res/xml'
         if not res.exists():self.skipTest('Build once to check generated Android resources')
         rows=ET.parse(res/'rows_boo.xml').getroot().findall('Row')
-        self.assertEqual([list(rows[2])[i].tag for i in (0,-1)],['Spacer','Spacer'])
+        # The bottom letter row keeps an empty left corner; its right corner
+        # carries the last key ('.' on QWERTY, 'z' on Dvorak). The letter rows
+        # live inline in rows_boo.xml; the rowkeys_boo split was dropped (#3).
+        self.assertEqual([list(rows[2])[i].tag for i in (0,-1)],['Spacer','Key'])
         self.assertFalse(any(k.get(L+'keyStyle') in ('shiftKeyStyle','deleteKeyStyle') for k in rows[2].iter('Key')))
-        for name in ('rowkeys_boo1.xml','rowkeys_boo2.xml','rowkeys_boo3.xml'):
-            self.assertFalse(any(L+'keyHintLabel' in k.attrib for k in ET.parse(res/name).iter('Key')))
+        self.assertFalse(any(L+'keyHintLabel' in k.attrib for k in ET.parse(res/'rows_boo.xml').iter('Key')))
         footer=ET.parse(res/'row_boo4.xml').getroot()
         self.assertEqual(len(list(footer.iter('Key'))),5)
 
