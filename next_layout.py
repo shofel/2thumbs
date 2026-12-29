@@ -30,10 +30,16 @@ def nav_next_rows():
 
 
 def footer_next(mode='alpha'):
-    empty = element('Spacer', keyWidth=f'{UNIT:g}%p')
+    # Mirrored thumb trio: each half keeps one unit of rest at its outer edge
+    # (two half-unit spacers) and shares the remaining span as three 4/3-unit
+    # keys, so the trio's outer edge lands on the letter grid. 4/3 prints as
+    # 12.5333%p, so a row sums to 99.9998 (under 0.002 px short at 720 px).
+    trio = f'{4*UNIT/3:g}%p'
+    rest = element('Spacer', keyWidth=f'{UNIT/2:g}%p')
+    empty = element('Spacer', keyWidth=trio)
     def switch(label, code):
         def key(text):
-            return element('Key', keySpec=f'{text}|0x{code:x}',
+            return element('Key', keySpec=f'{text}|0x{code:x}', keyWidth=trio,
                            keyActionFlags='noKeyPreview', backgroundType='functional',
                            keyLabelFlags='preserveCase')
         if label != 'ABC':
@@ -44,12 +50,12 @@ def footer_next(mode='alpha'):
                 +'</case><default>'+key('ABC')+'</default></switch>')
     nav = switch('ABC' if mode == 'nav' else 'NUM', -117)
     sym = switch('ABC' if mode == 'symbols' else 'SYM', -116)
-    shift = style('shiftKeyStyle') if mode == 'alpha' else empty
-    space = element('Key', keySpec='␣|!code/key_space', keyLabelFlags='preserveCase',
+    shift = element('Key', keyStyle='shiftKeyStyle', keyWidth=trio) if mode == 'alpha' else empty
+    space = element('Key', keySpec='␣|!code/key_space', keyWidth=trio, keyLabelFlags='preserveCase',
                     keyActionFlags='noKeyPreview', backgroundType='functional')
-    return row([empty, empty, shift, nav, sym,
-                element('Key', keyStyle='enterKeyStyle', backgroundType='functional'),
-                space, style('deleteKeyStyle'), empty, empty])
+    return row([rest, rest, shift, nav, sym,
+                element('Key', keyStyle='enterKeyStyle', keyWidth=trio, backgroundType='functional'),
+                space, element('Key', keyStyle='deleteKeyStyle', keyWidth=trio), rest, rest])
 
 
 def apply_split_outer_margins(res):

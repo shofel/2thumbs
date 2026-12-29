@@ -46,16 +46,18 @@ class NextLayoutTest(unittest.TestCase):
 
     def test_every_mode_preserves_cells_gap_and_fixed_thumb_positions(self):
         alpha=cells('alpha')
+        trio=f'{4*saved.UNIT/3:g}%p';rest=f'{saved.UNIT/2:g}%p'
         for mode in ('alpha','symbols','nav'):
             with self.subTest(mode=mode):
                 c=cells(mode)
                 self.assertEqual(len(c),10)
                 expected=[2,3,4,5,6,7] if mode=='alpha' else [3,4,5,6,7]
                 self.assertEqual([i for i,k in enumerate(c) if k.tag=='Key'],expected)
-                for k in c:self.assertIn(k.get(L+'keyWidth'),(None,'9.4%p'))
-                # Removing Shift leaves a whole unit spacer, not a compacted row.
-                self.assertEqual([k.get(L+'keyWidth','9.4%p') for k in c],
-                                 [k.get(L+'keyWidth','9.4%p') for k in alpha])
+                self.assertEqual([k.get(L+'keyWidth') for k in c],
+                                 [rest,rest,trio,trio,trio,trio,trio,trio,rest,rest])
+                # Removing Shift leaves a trio-width spacer, not a compacted row.
+                self.assertEqual([k.get(L+'keyWidth') for k in c],
+                                 [k.get(L+'keyWidth') for k in alpha])
                 for i in (0,1,5,6,7,8,9):
                     self.assertEqual(ET.tostring(c[i]),ET.tostring(alpha[i]))
                 self.assertEqual(sum('key_space' in k.get(L+'keySpec','') for k in c),1)
